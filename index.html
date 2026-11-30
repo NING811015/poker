@@ -1,0 +1,3766 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#0b1120" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="撲克戰績" />
+  <link rel="apple-touch-icon" id="appleTouchIcon" />
+  <link rel="manifest" id="appManifest" />
+  <title>撲克戰績｜大老二・十三支</title>
+  <script>
+    (function setupEmbeddedPWA() {
+      function createIconDataUrl(size) {
+        const canvas = document.createElement('canvas');
+        canvas.width = size;
+        canvas.height = size;
+        const ctx = canvas.getContext('2d');
+        if (!ctx) return '';
+
+        ctx.fillStyle = '#0b1120';
+        ctx.fillRect(0, 0, size, size);
+
+        const grad = ctx.createRadialGradient(size * 0.5, size * 0.5, size * 0.05, size * 0.5, size * 0.5, size * 0.5);
+        grad.addColorStop(0, '#1e293b');
+        grad.addColorStop(1, '#0b1120');
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, size, size);
+
+        function drawRoundRect(x, y, w, h, r) {
+          ctx.beginPath();
+          ctx.moveTo(x + r, y);
+          ctx.lineTo(x + w - r, y);
+          ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+          ctx.lineTo(x + w, y + h - r);
+          ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+          ctx.lineTo(x + r, y + h);
+          ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+          ctx.lineTo(x, y + r);
+          ctx.quadraticCurveTo(x, y, x + r, y);
+          ctx.closePath();
+        }
+
+        // Back card
+        ctx.save();
+        ctx.translate(size * 0.43, size * 0.52);
+        ctx.rotate(-0.18);
+        drawRoundRect(-size * 0.21, -size * 0.29, size * 0.42, size * 0.58, size * 0.05);
+        ctx.fillStyle = '#1e293b';
+        ctx.fill();
+        ctx.lineWidth = size * 0.018;
+        ctx.strokeStyle = '#38bdf8';
+        ctx.stroke();
+        ctx.restore();
+
+        // Front card
+        ctx.save();
+        ctx.translate(size * 0.56, size * 0.49);
+        ctx.rotate(0.12);
+        drawRoundRect(-size * 0.21, -size * 0.29, size * 0.42, size * 0.58, size * 0.05);
+        ctx.fillStyle = '#f8fafc';
+        ctx.fill();
+        ctx.lineWidth = size * 0.015;
+        ctx.strokeStyle = '#cbd5e1';
+        ctx.stroke();
+
+        ctx.fillStyle = '#0f172a';
+        ctx.font = 'bold ' + Math.round(size * 0.24) + 'px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('♠', 0, size * 0.01);
+
+        ctx.font = '900 ' + Math.round(size * 0.09) + 'px sans-serif';
+        ctx.fillText('A', -size * 0.13, -size * 0.19);
+        ctx.restore();
+
+        return canvas.toDataURL('image/png');
+      }
+
+      const icon192 = createIconDataUrl(192);
+      const icon512 = createIconDataUrl(512);
+
+      const appleLink = document.getElementById('appleTouchIcon');
+      if (appleLink && icon192) {
+        appleLink.href = icon192;
+      }
+
+      const cleanUrl = window.location.href.split('#')[0];
+      const manifest = {
+        name: '撲克戰績｜大老二・十三支',
+        short_name: '撲克戰績',
+        start_url: cleanUrl,
+        scope: cleanUrl.substring(0, cleanUrl.lastIndexOf('/') + 1),
+        display: 'standalone',
+        orientation: 'portrait',
+        background_color: '#0b1120',
+        theme_color: '#0b1120',
+        icons: [
+          { src: icon192, sizes: '192x192', type: 'image/png', purpose: 'any maskable' },
+          { src: icon512, sizes: '512x512', type: 'image/png', purpose: 'any maskable' }
+        ]
+      };
+
+      const blob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
+      const manifestUrl = URL.createObjectURL(blob);
+      const manifestLink = document.getElementById('appManifest');
+      if (manifestLink) {
+        manifestLink.href = manifestUrl;
+      }
+    })();
+  </script>
+  <style>
+    :root {
+      --bg: #0b1120;
+      --surface: #151f32;
+      --surface-2: #1e293b;
+      --surface-3: #273549;
+      --border: #334155;
+      --text: #f1f5f9;
+      --text-muted: #94a3b8;
+      --primary: #38bdf8;
+      --primary-dark: #0284c7;
+      --win: #10b981;
+      --win-bg: rgba(16, 185, 129, 0.16);
+      --lose: #f43f5e;
+      --lose-bg: rgba(244, 63, 94, 0.16);
+      --warn: #f59e0b;
+      --warn-bg: rgba(245, 158, 11, 0.16);
+      --radius: 14px;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      touch-action: manipulation;
+    }
+
+    body {
+      margin: 0;
+      padding: 0 0 84px 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans TC", sans-serif;
+      font-size: 15px;
+      line-height: 1.45;
+      user-select: none;
+    }
+
+    /* Header */
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(11, 17, 32, 0.94);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      padding: calc(10px + env(safe-area-inset-top)) 14px 10px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .app-title {
+      font-size: 16px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .header-actions {
+      display: flex;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .pill-btn {
+      min-height: 36px;
+      padding: 0 11px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      white-space: nowrap;
+    }
+
+    .pill-btn.active {
+      border-color: var(--primary);
+      background: rgba(56, 189, 248, 0.18);
+      color: var(--primary);
+    }
+
+    .pill-btn.warn-active {
+      border-color: var(--warn);
+      background: var(--warn-bg);
+      color: #fde68a;
+    }
+
+    /* Read-only banner */
+    .readonly-banner {
+      background: var(--warn-bg);
+      border-bottom: 1px solid var(--warn);
+      color: #fde68a;
+      padding: 10px 14px;
+      font-size: 13px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    /* Container */
+    .container {
+      max-width: 600px;
+      margin: 0 auto;
+      padding: 12px;
+    }
+
+    .tab-panel {
+      display: none;
+    }
+
+    .tab-panel.active {
+      display: block;
+    }
+
+    /* Cards & Controls */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 13px;
+      margin-bottom: 12px;
+    }
+
+    .card-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--primary);
+      margin: 0 0 10px 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .btn {
+      min-height: 48px;
+      padding: 0 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: transform 0.06s ease, background 0.15s ease;
+    }
+
+    .btn:active {
+      transform: scale(0.97);
+    }
+
+    .btn-primary {
+      background: var(--primary-dark);
+      border-color: var(--primary);
+      color: #fff;
+    }
+
+    .btn-win {
+      background: #059669;
+      border-color: var(--win);
+      color: #fff;
+    }
+
+    .btn-warn {
+      background: rgba(245, 158, 11, 0.16);
+      border-color: var(--warn);
+      color: #fde68a;
+    }
+
+    .btn-danger {
+      background: rgba(244, 63, 94, 0.16);
+      border-color: var(--lose);
+      color: #fda4af;
+    }
+
+    .btn-block {
+      width: 100%;
+    }
+
+    input[type="text"],
+    input[type="number"] {
+      min-height: 44px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      color: var(--text);
+      padding: 0 12px;
+      font-size: 15px;
+      width: 100%;
+      user-select: text;
+    }
+
+    /* Segmented Control */
+    .segmented {
+      display: flex;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 4px;
+      gap: 4px;
+      margin-bottom: 10px;
+    }
+
+    .segmented button {
+      flex: 1;
+      min-height: 40px;
+      border: none;
+      border-radius: 9px;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .segmented button.active {
+      background: var(--surface-2);
+      color: var(--primary);
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.4);
+    }
+
+    /* Custom Option Cards */
+    .option-card-list {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .option-card {
+      background: var(--bg);
+      border: 1.5px solid var(--border);
+      border-radius: 11px;
+      padding: 9px 11px;
+      cursor: pointer;
+      transition: border-color 0.12s ease, background 0.12s ease;
+    }
+
+    .option-card.active {
+      border-color: var(--primary);
+      background: rgba(56, 189, 248, 0.12);
+    }
+
+    .option-card-title {
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .option-card.active .option-card-title {
+      color: var(--primary);
+    }
+
+    .option-card-desc {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 3px;
+      line-height: 1.4;
+    }
+
+    /* Single Game Header Banner on Scoreboard */
+    .single-game-banner {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 14px;
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .single-game-title {
+      font-size: 16px;
+      font-weight: 900;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .single-game-mode {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--primary);
+      background: rgba(56, 189, 248, 0.14);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      padding: 3px 10px;
+      border-radius: 999px;
+    }
+
+    /* Game Enable Toggle Row in Setup */
+    .game-toggle-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
+      padding: 2px 0;
+    }
+
+    .game-toggle-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .custom-checkbox {
+      width: 24px;
+      height: 24px;
+      border-radius: 7px;
+      border: 2px solid var(--border);
+      background: var(--bg);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 15px;
+      font-weight: 900;
+      color: #fff;
+      flex-shrink: 0;
+    }
+
+    .custom-checkbox.checked {
+      background: var(--primary-dark);
+      border-color: var(--primary);
+    }
+
+    .game-config-body {
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+    }
+
+    /* ==================== BIG TWO & SETUP 4-SEAT TABLE ==================== */
+    .table-wrapper {
+      position: relative;
+      background: radial-gradient(circle at center, #162238 0%, #0d1526 100%);
+      border: 1px solid #2a3a54;
+      border-radius: 18px;
+      padding: 10px;
+    }
+
+    .poker-table-grid {
+      display: grid;
+      grid-template-columns: 1fr 1.15fr 1fr;
+      grid-template-rows: auto auto auto;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .seat-top { grid-column: 2; grid-row: 1; }
+    .seat-left { grid-column: 1; grid-row: 2; }
+    .table-center { grid-column: 2; grid-row: 2; }
+    .seat-right { grid-column: 3; grid-row: 2; }
+    .seat-bottom { grid-column: 2; grid-row: 3; }
+
+    .seat-box {
+      background: var(--surface-2);
+      border: 2px solid var(--border);
+      border-radius: 13px;
+      padding: 8px 6px;
+      text-align: center;
+      cursor: pointer;
+      min-height: 82px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      gap: 4px;
+      position: relative;
+      transition: border-color 0.12s ease, transform 0.08s ease;
+    }
+
+    .seat-box:active {
+      transform: scale(0.97);
+    }
+
+    .seat-box.is-pending {
+      border-style: dashed;
+      border-color: #475569;
+    }
+
+    .seat-box.is-entered {
+      border-color: var(--primary);
+    }
+
+    .seat-box.is-winner {
+      border-style: solid;
+      border-color: var(--win);
+      background: var(--win-bg);
+    }
+
+    .seat-box.is-busted {
+      border-style: solid;
+      border-color: var(--lose);
+      background: var(--lose-bg);
+    }
+
+    .seat-box.is-editing {
+      border-style: solid;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.4);
+    }
+
+    .seat-player-name {
+      font-size: 15px;
+      font-weight: 800;
+      word-break: break-all;
+      line-height: 1.2;
+    }
+
+    .setup-seat-name {
+      font-size: 18px;
+      font-weight: 900;
+      color: var(--text);
+      word-break: break-all;
+      line-height: 1.25;
+      margin-top: 2px;
+    }
+
+    .seat-sub {
+      font-size: 11px;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .seat-badge {
+      font-size: 12px;
+      font-weight: 800;
+      padding: 2px 9px;
+      border-radius: 999px;
+      background: var(--bg);
+      color: var(--primary);
+    }
+
+    .seat-badge.pending-badge {
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+    }
+
+    .seat-box.is-winner .seat-badge {
+      background: var(--win);
+      color: #052e16;
+    }
+
+    .seat-box.is-busted .seat-badge {
+      background: var(--lose);
+      color: #fff;
+    }
+
+    /* Center Round Circle */
+    .round-circle {
+      background: rgba(15, 23, 42, 0.92);
+      border: 1px solid var(--border);
+      border-radius: 50%;
+      aspect-ratio: 1 / 1;
+      max-width: 96px;
+      width: 100%;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 6px;
+    }
+
+    .round-circle-label {
+      font-size: 11px;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .round-circle-num {
+      font-size: 15px;
+      font-weight: 900;
+      color: var(--primary);
+      margin-top: 2px;
+    }
+
+    /* Big Two Floating Popover */
+    .b2-popover {
+      position: absolute;
+      z-index: 35;
+      width: 286px;
+      max-width: calc(100% - 12px);
+      background: #1e293b;
+      border: 2px solid var(--primary);
+      border-radius: 15px;
+      padding: 12px;
+      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.88);
+    }
+
+    .b2-popover.pos-0 { top: 96px; left: 50%; transform: translateX(-50%); }
+    .b2-popover.pos-2 { bottom: 96px; left: 50%; transform: translateX(-50%); }
+    .b2-popover.pos-3 { top: 50%; left: 6px; transform: translateY(-50%); }
+    .b2-popover.pos-1 { top: 50%; right: 6px; transform: translateY(-50%); }
+
+    .pop-section {
+      margin-top: 10px;
+      padding-top: 8px;
+      border-top: 1px solid rgba(51, 65, 85, 0.7);
+    }
+
+    .pop-label-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 6px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+
+    .pop-stepper-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .mini-step-btn {
+      width: 44px;
+      height: 42px;
+      flex-shrink: 0;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 20px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .pop-val-box {
+      min-width: 54px;
+      text-align: center;
+      font-size: 17px;
+      font-weight: 900;
+      color: var(--text);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .all-shut-btn {
+      flex: 1;
+      height: 42px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+      padding: 0 6px;
+    }
+
+    .all-shut-btn.active {
+      border-color: var(--warn);
+      background: var(--warn-bg);
+      color: #fde68a;
+    }
+
+    .two-pills {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 5px;
+    }
+
+    .two-pill {
+      height: 40px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text-muted);
+      font-size: 15px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .two-pill.active {
+      background: var(--warn-bg);
+      border-color: var(--warn);
+      color: #fde68a;
+    }
+
+    /* ==================== THIRTEEN CARDS ARROW ARENA ==================== */
+    .t13-arena {
+      position: relative;
+      height: 316px;
+      background: radial-gradient(circle at center, #162238 0%, #0d1526 100%);
+      border: 1px solid #2a3a54;
+      border-radius: 18px;
+      overflow: hidden;
+    }
+
+    .t13-svg-layer {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    .t13-seat-card {
+      position: absolute;
+      z-index: 4;
+      width: 104px;
+      min-height: 72px;
+      background: var(--surface-2);
+      border: 2px solid var(--border);
+      border-radius: 13px;
+      padding: 6px 4px;
+      text-align: center;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45);
+    }
+
+    .t13-seat-card:active {
+      transform: scale(0.96);
+    }
+
+    .t13-seat-card.pos-0 { top: 8px; left: 50%; transform: translateX(-50%); }
+    .t13-seat-card.pos-2 { bottom: 8px; left: 50%; transform: translateX(-50%); }
+    .t13-seat-card.pos-3 { left: 8px; top: 50%; transform: translateY(-50%); }
+    .t13-seat-card.pos-1 { right: 8px; top: 50%; transform: translateY(-50%); }
+
+    .t13-seat-card.is-win {
+      border-color: var(--win);
+      background: #112d2a;
+    }
+
+    .t13-seat-card.is-lose {
+      border-color: var(--lose);
+      background: #2e1622;
+    }
+
+    .t13-seat-card.is-natural {
+      border-color: var(--warn);
+    }
+
+    .t13-arrow-text {
+      position: absolute;
+      z-index: 3;
+      transform: translate(-50%, -50%);
+      font-size: 12px;
+      font-weight: 900;
+      color: #f8fafc;
+      white-space: nowrap;
+      pointer-events: none;
+      letter-spacing: 0.2px;
+      text-shadow:
+        -1.5px -1.5px 0 #0b1120,
+         1.5px -1.5px 0 #0b1120,
+        -1.5px  1.5px 0 #0b1120,
+         1.5px  1.5px 0 #0b1120,
+         0px    2px   6px rgba(0, 0, 0, 0.95);
+    }
+
+    /* Thirteen Cards Single-Row-Per-Player Overview */
+    .t13-overview-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .t13-overview-row {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .t13-ov-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .t13-ov-name {
+      font-weight: 800;
+      font-size: 14px;
+    }
+
+    .t13-ov-score {
+      font-size: 14px;
+      font-weight: 900;
+    }
+
+    .t13-ov-notes {
+      font-size: 12px;
+      color: var(--text-muted);
+      text-align: right;
+      line-height: 1.35;
+      word-break: break-word;
+    }
+
+    /* Thirteen Cards Modal Sections */
+    .bonus-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+
+    .bonus-toggle {
+      min-height: 40px;
+      padding: 4px 8px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text-muted);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .bonus-toggle.active {
+      border-color: var(--warn);
+      background: var(--warn-bg);
+      color: #fde68a;
+    }
+
+    .matrix-table {
+      width: 100%;
+      border-collapse: separate;
+      border-spacing: 5px;
+      margin: 6px 0;
+    }
+
+    .matrix-table th {
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--primary);
+      padding: 6px 4px;
+      text-align: center;
+      background: var(--surface-2);
+      border-radius: 8px;
+      word-break: break-all;
+    }
+
+    .matrix-lane-th {
+      width: 54px;
+      color: var(--text-muted) !important;
+      font-size: 12px !important;
+    }
+
+    .matrix-cell {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 6px 4px;
+      text-align: center;
+      cursor: pointer;
+      vertical-align: middle;
+      height: 50px;
+      font-size: 14px;
+    }
+
+    .matrix-cell.cell-win {
+      background: var(--win-bg);
+      border-color: var(--win);
+      color: #6ee7b7;
+    }
+
+    .matrix-cell.cell-lose {
+      background: var(--lose-bg);
+      border-color: var(--lose);
+      color: #fda4af;
+    }
+
+    .matrix-cell.cell-tie {
+      background: rgba(148, 163, 184, 0.14);
+      border-color: #64748b;
+      color: #e2e8f0;
+    }
+
+    .matrix-cell.cell-locked {
+      cursor: not-allowed;
+      opacity: 0.92;
+    }
+
+    .matrix-cell.cell-disabled {
+      opacity: 0.55;
+      cursor: default;
+      background: var(--surface-2);
+    }
+
+    .lock-hint {
+      display: block;
+      font-size: 10px;
+      font-weight: 600;
+      opacity: 0.85;
+      margin-top: 1px;
+    }
+
+    /* Stepper & Lists */
+    .loser-card {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      margin-bottom: 8px;
+    }
+
+    .stepper-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .step-btn {
+      width: 44px;
+      height: 44px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 20px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .step-val {
+      min-width: 44px;
+      text-align: center;
+      font-size: 17px;
+      font-weight: 800;
+    }
+
+    /* Leaderboard Prefix Alignment */
+    .lb-name-row {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      font-weight: 800;
+      font-size: 16px;
+    }
+
+    .lb-rank-slot {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 26px;
+      flex-shrink: 0;
+      font-size: 17px;
+      line-height: 1;
+    }
+
+    /* Tags & Chips */
+    .chip-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .player-chip {
+      min-height: 38px;
+      padding: 0 12px;
+      border-radius: 999px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 700;
+      font-size: 14px;
+    }
+
+    .score-pos { color: var(--win); font-weight: 800; }
+    .score-neg { color: var(--lose); font-weight: 800; }
+    .score-zero { color: var(--text-muted); font-weight: 700; }
+
+    /* Ledger Detail Pills */
+    .ledger-detail-box {
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px solid rgba(51, 65, 85, 0.7);
+      font-size: 12px;
+      color: var(--text-muted);
+      line-height: 1.5;
+    }
+
+    /* Action Bar */
+    .action-row {
+      display: flex;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    /* Bottom Navigation */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 50;
+      background: rgba(15, 23, 42, 0.96);
+      backdrop-filter: blur(10px);
+      border-top: 1px solid var(--border);
+      display: flex;
+      height: 68px;
+      padding-bottom: env(safe-area-inset-bottom);
+    }
+
+    .nav-item {
+      flex: 1;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .nav-item.active {
+      color: var(--primary);
+    }
+
+    .nav-icon {
+      font-size: 20px;
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: rgba(0, 0, 0, 0.78);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 12px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      width: 100%;
+      max-width: 440px;
+      max-height: 90vh;
+      overflow-y: auto;
+      padding: 15px;
+    }
+
+    /* Clean Title-less Notice Modal */
+    .notice-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      width: 100%;
+      max-width: 320px;
+      padding: 20px 18px 16px 18px;
+      text-align: center;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.85);
+    }
+
+    .notice-msg {
+      font-size: 17px;
+      font-weight: 800;
+      color: var(--text);
+      margin-bottom: 18px;
+      line-height: 1.5;
+      white-space: pre-line;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+    }
+
+    .stat-box {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px;
+    }
+
+    .stat-label {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .stat-value {
+      font-size: 18px;
+      font-weight: 900;
+      color: var(--primary);
+      margin-top: 3px;
+      letter-spacing: 0.3px;
+    }
+
+    .stat-value.is-vacant {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .muted {
+      color: var(--text-muted);
+      font-size: 12px;
+    }
+
+    .row-between {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Header -->
+  <header class="app-header">
+    <div class="app-title" id="headerTitle">🃏 撲克戰績</div>
+    <div class="header-actions">
+      <button class="pill-btn" id="wakeLockBtn" onclick="toggleWakeLock()">☀️ 螢幕恆亮: 關</button>
+    </div>
+  </header>
+
+  <!-- Read-Only Snapshot Banner -->
+  <div class="readonly-banner" id="readonlyBanner" style="display:none;">
+    <span>👀 目前為唯讀戰報快照模式</span>
+    <button class="pill-btn active" onclick="importSnapshotToLocal()">匯入為可編輯牌局</button>
+  </div>
+
+  <main class="container">
+    <!-- ==================== TAB 1: 計分面板 ==================== -->
+    <section id="tab-score" class="tab-panel active">
+      <!-- Empty State when no game is checked in Setup -->
+      <div id="noGameEnabledPanel" style="display:none;">
+        <div class="card" style="text-align:center; padding:28px 16px;">
+          <div style="font-size:38px; margin-bottom:8px;">🃏</div>
+          <div style="font-size:16px; font-weight:800; margin-bottom:6px;">尚未啟用任何撲克遊戲</div>
+          <div class="muted" style="margin-bottom:16px;">請先至「牌桌設定」勾選要玩的遊戲並確認計分規則後，即可開始記分</div>
+          <button class="btn btn-primary" onclick="switchTab('setup')">🪑 前往牌桌設定</button>
+        </div>
+      </div>
+
+      <!-- Single Game Header Banner (Shown when ONLY ONE game is enabled) -->
+      <div class="single-game-banner" id="singleGameBanner" style="display:none;">
+        <div class="single-game-title" id="singleGameTitle">🀄 大老二</div>
+        <div class="single-game-mode" id="singleGameMode">大中小頭制</div>
+      </div>
+
+      <!-- Game Switcher (Shown when BOTH Big 2 & 13 are enabled) -->
+      <div class="segmented" id="gameSwitcherBar" style="display:none;">
+        <button id="gameBtn-big2" class="active" onclick="switchGame('big2')">🀄 大老二</button>
+        <button id="gameBtn-13" onclick="switchGame('13')">🃏 十三支</button>
+      </div>
+
+      <!-- BIG TWO PANEL -->
+      <div id="panel-big2" style="display:none;">
+        <div id="b2StandardInputs">
+          <div class="card" style="padding:10px;">
+            <div class="card-title" style="margin-bottom:8px;">
+              <span style="font-size:13px;">雙擊設定本局贏家．單擊輸入另三家牌數</span>
+              <button class="pill-btn" onclick="resetBig2Inputs()">清空重填</button>
+            </div>
+            <div class="table-wrapper" id="b2TableWrapper" onclick="handleTableBackdropClick(event)">
+              <div class="poker-table-grid" id="b2TableGrid"></div>
+              <div id="b2PopoverHost"></div>
+            </div>
+          </div>
+        </div>
+
+        <div id="b2FreeInputs" style="display:none;">
+          <div class="card">
+            <div class="card-title">
+              <span>自由加減分</span>
+              <span id="b2FreeSumBadge">總和: 0</span>
+            </div>
+            <div id="b2FreeContainer"></div>
+          </div>
+        </div>
+
+        <div class="action-row">
+          <button class="btn btn-win" style="flex:2;" id="submitBig2Btn" onclick="recordBig2Round()">✅ 確認記錄本局</button>
+          <button class="btn btn-warn" style="flex:1;" onclick="goToSettlement()">🏁 結清算錢</button>
+        </div>
+      </div>
+
+      <!-- THIRTEEN CARDS PANEL -->
+      <div id="panel-13" style="display:none;">
+        <div id="t13MatrixPanel">
+          <div class="card" style="padding:10px;">
+            <div class="card-title" style="margin-bottom:8px;">
+              <span>點擊輸入牌況</span>
+              <span class="muted" id="t13RoundHeader">第 1 局</span>
+            </div>
+            <div class="t13-arena" id="t13Arena"></div>
+            <div class="row-between" style="margin-top:8px;">
+              <span class="muted">虛線＝未比牌・箭頭＝指向贏家</span>
+              <button class="pill-btn" onclick="resetT13Inputs()">清空本局重填</button>
+            </div>
+          </div>
+
+          <!-- Round Overview Card -->
+          <div class="card" style="padding:11px;">
+            <div class="card-title" style="margin-bottom:8px;">
+              <span>📊 本局總覽</span>
+              <span id="t13EventTag" style="font-size:12px; color:var(--warn);"></span>
+            </div>
+            <div class="t13-overview-list" id="t13OverviewList"></div>
+          </div>
+        </div>
+
+        <div id="t13FreePanel" style="display:none;">
+          <div class="card">
+            <div class="card-title">
+              <span>自由加減水</span>
+              <span id="t13FreeSumBadge">總和: 0</span>
+            </div>
+            <div id="t13FreeContainer"></div>
+          </div>
+        </div>
+
+        <div class="action-row">
+          <button class="btn btn-win" style="flex:2;" id="submitT13Btn" onclick="recordT13Round()">✅ 確認記錄本局</button>
+          <button class="btn btn-warn" style="flex:1;" onclick="goToSettlement()">🏁 結清算錢</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: 戰報結算 ==================== -->
+    <section id="tab-stats" class="tab-panel">
+      <!-- Leaderboard -->
+      <div class="card">
+        <div class="card-title">
+          <span>🏆 總積分排行榜</span>
+          <span class="muted" id="rateDisplayBadge">1分 = 10 TWD</span>
+        </div>
+        <div id="leaderboardList"></div>
+      </div>
+
+      <!-- Debt Settlement -->
+      <div class="card">
+        <div class="card-title">
+          <span>💰 總結算參考</span>
+          <span class="muted" id="settlementCurrencyBadge">TWD</span>
+        </div>
+        <div id="settlementList"></div>
+      </div>
+
+      <!-- Dynamic Fun Titles -->
+      <div class="card">
+        <div class="card-title">
+          <span>🎖️ 趣味稱號榜</span>
+          <span class="muted">即時統計</span>
+        </div>
+        <div class="grid-2" id="titlesGrid"></div>
+      </div>
+
+      <!-- Share & Snapshot -->
+      <div class="card">
+        <div class="card-title"><span>📤 戰報分享</span></div>
+        <div style="display:flex; flex-direction:column; gap:8px;">
+          <button class="btn btn-primary btn-block" onclick="copyTextReport()">📋 複製文字戰報</button>
+          <button class="btn btn-block" onclick="copySnapshotLink()">🔗 複製唯讀網址</button>
+        </div>
+        <div id="shareFeedback" class="muted" style="margin-top:8px; text-align:center;"></div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 3: 牌局明細 ==================== -->
+    <section id="tab-ledger" class="tab-panel">
+      <div class="card">
+        <div class="row-between">
+          <div>
+            <div style="font-weight:800;">📜 牌局明細</div>
+            <div class="muted" style="margin-top:2px;">中途變更規則不溯及既往</div>
+          </div>
+          <div style="font-size:15px; font-weight:900; color:var(--primary); white-space:nowrap; flex-shrink:0;" id="roundProgressDisplay">共 0 局</div>
+        </div>
+      </div>
+      <div id="ledgerList"></div>
+    </section>
+
+    <!-- ==================== TAB 4: 牌桌設定 ==================== -->
+    <section id="tab-setup" class="tab-panel">
+      <!-- 1. Visual 4-Seat Table Setup -->
+      <div class="card">
+        <div class="card-title">
+          <span>🪑 四方牌桌入座與出牌方向</span>
+          <button class="pill-btn active" id="setupDirBtn" onclick="toggleDirection()">順時針 ↻</button>
+        </div>
+        <div class="muted" style="margin-bottom:8px;">點擊座位指派或互換玩家</div>
+        <div class="table-wrapper">
+          <div class="poker-table-grid" id="setupTableGrid"></div>
+        </div>
+      </div>
+
+      <!-- 2. Persistent Player Pool -->
+      <div class="card">
+        <div class="card-title">
+          <span>👥 牌咖名單</span>
+        </div>
+        <div style="display:flex; gap:8px; margin-bottom:10px;">
+          <input type="text" id="newPlayerName" placeholder="輸入牌咖暱稱..." maxlength="10" />
+          <button class="btn btn-primary" style="flex-shrink:0;" onclick="addPlayer()">新增</button>
+        </div>
+        <div class="chip-list" id="playerPoolList"></div>
+      </div>
+
+      <!-- 3. Bet & Target Settings -->
+      <div class="card">
+        <div class="card-title"><span>💰 賭注設定</span></div>
+        <div style="display:flex; flex-direction:column; gap:10px;">
+          <div class="grid-2">
+            <div>
+              <label class="muted">牌局標題</label>
+              <input type="text" id="cfgTitle" onchange="updateConfig()" />
+            </div>
+            <div>
+              <label class="muted">目標局數</label>
+              <input type="number" id="cfgTargetRounds" min="0" step="1" onchange="updateConfig()" />
+            </div>
+          </div>
+          <div class="grid-2">
+            <div>
+              <label class="muted">每 1 分折合金額</label>
+              <input type="number" id="cfgRate" min="0" step="1" onchange="updateConfig()" />
+            </div>
+            <div>
+              <label class="muted">貨幣單位</label>
+              <input type="text" id="cfgCurrency" maxlength="6" onchange="updateConfig()" />
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 4. BIG TWO SETTINGS SECTION -->
+      <div class="card">
+        <div class="game-toggle-header" onclick="toggleGameEnabled('big2')">
+          <div class="game-toggle-left">
+            <span class="custom-checkbox" id="chkEnableBig2"></span>
+            <span>🀄 大老二設定</span>
+          </div>
+          <span class="muted" id="statusEnableBig2">未啟用</span>
+        </div>
+
+        <div class="game-config-body" id="cfgBodyBig2" style="display:none;">
+          <label class="muted" style="display:block; margin-bottom:6px;">計分方式</label>
+          <div class="segmented">
+            <button id="cfgB2Mode-tier" onclick="setBig2Engine('tier')">大中小頭制</button>
+            <button id="cfgB2Mode-count" onclick="setBig2Engine('count')">算張數制</button>
+            <button id="cfgB2Mode-free" onclick="setBig2Engine('free')">自由記分</button>
+          </div>
+
+          <div id="cfgB2TierParams" style="margin-top:8px;">
+            <label class="muted" style="display:block; margin-bottom:6px;">老二計算方式</label>
+            <div class="option-card-list" id="b2TierTwoCards"></div>
+            <div id="cfgB2TierAddBox" style="display:none; margin-top:8px;">
+              <label class="muted">每張老二額外加扣分數</label>
+              <input type="number" id="cfgB2TierAddVal" min="1" onchange="updateConfig()" />
+            </div>
+          </div>
+
+          <div id="cfgB2CountParams" style="display:none; margin-top:8px;">
+            <div class="grid-2">
+              <div>
+                <label class="muted">基礎底注</label>
+                <input type="number" id="cfgB2Base" min="1" onchange="updateConfig()" />
+              </div>
+              <div>
+                <label class="muted">第一加倍門檻張數</label>
+                <input type="number" id="cfgB2T1" min="2" max="13" onchange="updateConfig()" />
+              </div>
+              <div>
+                <label class="muted">第一門檻倍率</label>
+                <input type="number" id="cfgB2M1" min="1" onchange="updateConfig()" />
+              </div>
+              <div>
+                <label class="muted">13張全關倍率</label>
+                <input type="number" id="cfgB2M13" min="1" onchange="updateConfig()" />
+              </div>
+            </div>
+          </div>
+
+          <div id="cfgB2FreeNote" class="muted" style="display:none; margin-top:6px;">
+            * 每局由莊家手動加減四家分數，系統自動檢核總和為 0
+          </div>
+        </div>
+      </div>
+
+      <!-- 5. THIRTEEN CARDS SETTINGS SECTION -->
+      <div class="card">
+        <div class="game-toggle-header" onclick="toggleGameEnabled('13')">
+          <div class="game-toggle-left">
+            <span class="custom-checkbox" id="chkEnable13"></span>
+            <span>🃏 十三支設定</span>
+          </div>
+          <span class="muted" id="statusEnable13">未啟用</span>
+        </div>
+
+        <div class="game-config-body" id="cfgBody13" style="display:none;">
+          <label class="muted" style="display:block; margin-bottom:6px;">計分方式</label>
+          <div class="segmented">
+            <button id="cfgT13Mode-matrix" onclick="setT13Engine('matrix')">每道比水</button>
+            <button id="cfgT13Mode-free" onclick="setT13Engine('free')">自由記分</button>
+          </div>
+
+          <div id="cfgT13MatrixParams" style="margin-top:8px; display:flex; flex-direction:column; gap:10px;">
+            <div>
+              <label class="muted" style="display:block; margin-bottom:6px;">全壘打規則</label>
+              <div class="option-card-list" id="t13HomeRunCards"></div>
+            </div>
+            <div>
+              <label class="muted" style="display:block; margin-bottom:6px;">一條龍撞上小報到</label>
+              <div class="option-card-list" id="t13DragonCards"></div>
+            </div>
+          </div>
+
+          <div id="cfgT13FreeNote" class="muted" style="display:none; margin-top:6px;">
+            * 每局由莊家手動加減四家水數，系統自動檢核總和為 0
+          </div>
+        </div>
+      </div>
+
+      <!-- 6. Danger Zone -->
+      <div class="card">
+        <div class="card-title"><span style="color:var(--lose);">⚠️ 牌局戰績管理</span></div>
+        <button class="btn btn-danger btn-block" onclick="resetSessionData()">🗑️ 清空戰績開啟新局</button>
+      </div>
+    </section>
+  </main>
+
+  <!-- Bottom Navigation (All 4 characters) -->
+  <nav class="bottom-nav">
+    <button class="nav-item active" id="nav-score" onclick="switchTab('score')">
+      <span class="nav-icon">🎮</span>
+      <span>計分面板</span>
+    </button>
+    <button class="nav-item" id="nav-stats" onclick="switchTab('stats')">
+      <span class="nav-icon">🏆</span>
+      <span>戰報結算</span>
+    </button>
+    <button class="nav-item" id="nav-ledger" onclick="switchTab('ledger')">
+      <span class="nav-icon">📜</span>
+      <span>牌局明細</span>
+    </button>
+    <button class="nav-item" id="nav-setup" onclick="switchTab('setup')">
+      <span class="nav-icon">🪑</span>
+      <span>牌桌設定</span>
+    </button>
+  </nav>
+
+  <!-- Custom Title-less Notice Modal -->
+  <div class="modal-backdrop" id="noticeModal" onclick="closeModalOnBackdrop(event, 'noticeModal')">
+    <div class="notice-box">
+      <div class="notice-msg" id="noticeModalMsg"></div>
+      <button class="btn btn-primary btn-block" onclick="closeModal('noticeModal')">確定</button>
+    </div>
+  </div>
+
+  <!-- Custom Confirm Modal -->
+  <div class="modal-backdrop" id="confirmModal" onclick="closeModalOnBackdrop(event, 'confirmModal')">
+    <div class="notice-box">
+      <div class="notice-msg" id="confirmModalMsg"></div>
+      <div style="display:flex; gap:8px;">
+        <button class="btn" style="flex:1;" onclick="closeModal('confirmModal')">取消</button>
+        <button class="btn btn-primary" style="flex:1;" id="confirmModalOkBtn">確定</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Seat Picker -->
+  <div class="modal-backdrop" id="seatModal" onclick="closeModalOnBackdrop(event, 'seatModal')">
+    <div class="modal-box">
+      <div class="card-title">
+        <span id="seatModalTitle">選擇入座玩家</span>
+        <button class="pill-btn" onclick="closeModal('seatModal')">✕</button>
+      </div>
+      <div id="seatModalOptions" style="display:flex; flex-direction:column; gap:8px;"></div>
+    </div>
+  </div>
+
+  <!-- Modal: Thirteen Cards Player Hand & 3x3 Comparison -->
+  <div class="modal-backdrop" id="t13PlayerModal" onclick="closeModalOnBackdrop(event, 't13PlayerModal')">
+    <div class="modal-box">
+      <div class="card-title">
+        <span id="t13ModalTitle">玩家本局牌況</span>
+        <button class="pill-btn" onclick="closeModal('t13PlayerModal')">✕</button>
+      </div>
+
+      <div class="muted" style="margin-bottom:5px;">1. 免比報到</div>
+      <div class="grid-3" style="margin-bottom:12px;" id="t13NaturalGroup"></div>
+
+      <div class="muted" style="margin-bottom:5px;">2. 個人特殊牌型加碼</div>
+      <div class="bonus-grid" id="t13BonusGrid"></div>
+
+      <div class="muted" style="margin-bottom:4px;">3. 基礎三道比牌</div>
+      <div id="t13MatrixGrid"></div>
+
+      <button class="btn btn-primary btn-block" style="margin-top:10px;" onclick="closeModal('t13PlayerModal')">確認並返回牌桌</button>
+    </div>
+  </div>
+
+  <!-- Modal: Target Rounds Reached -->
+  <div class="modal-backdrop" id="targetModal" onclick="closeModalOnBackdrop(event, 'targetModal')">
+    <div class="modal-box" style="text-align:center;">
+      <div style="font-size:36px; margin-bottom:6px;">🎉</div>
+      <div style="font-size:18px; font-weight:900; margin-bottom:6px;" id="targetModalHeading">已達設定目標局數！</div>
+      <div class="muted" style="margin-bottom:16px;">要立即前往查看總排行與結清算錢，還是繼續加賽？</div>
+      <div style="display:flex; gap:8px;">
+        <button class="btn" style="flex:1;" onclick="closeModal('targetModal')">➕ 繼續加賽</button>
+        <button class="btn btn-win" style="flex:1;" onclick="closeModal('targetModal'); goToSettlement();">🏆 前往結算</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Edit Historical Round (Stepper Buttons Only, Shows Original Score) -->
+  <div class="modal-backdrop" id="editModal" onclick="closeModalOnBackdrop(event, 'editModal')">
+    <div class="modal-box">
+      <div class="card-title">
+        <span id="editModalTitle">修改歷史局數</span>
+        <button class="pill-btn" onclick="closeModal('editModal')">✕</button>
+      </div>
+      <div class="muted" style="margin-bottom:10px;">調整各玩家本局得分：</div>
+      <div id="editModalInputs"></div>
+      <div id="editModalSum" style="margin:10px 0; font-weight:700;"></div>
+      <div style="display:flex; gap:8px;">
+        <button class="btn btn-danger" style="flex:1;" onclick="deleteEditingRound()">刪除此局</button>
+        <button class="btn btn-primary" style="flex:2;" onclick="saveEditingRound()">儲存並重算全場</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const SESSION_KEY = 'poker_active_session_v8';
+    const PLAYERS_KEY = 'poker_saved_players_v8';
+    const SEAT_LABELS = ['上方座位', '右方座位', '下方座位', '左方座位'];
+
+    const B2_ENGINE_LABELS = {
+      tier: '大中小頭制',
+      count: '算張數制',
+      free: '自由記分'
+    };
+
+    const T13_ENGINE_LABELS = {
+      matrix: '每道比水',
+      free: '自由記分'
+    };
+
+    const B2_TWO_RULE_OPTIONS = [
+      {
+        val: 'pre_mult',
+        title: '先乘牌數制',
+        desc: '* 每張老二先將剩餘牌數 ×2，滿 10 張爆牌 -6 分，溢位老二每張再 -3 分，13 張全關 -9 分起疊加'
+      },
+      {
+        val: 'post_mult',
+        title: '總分翻倍制',
+        desc: '* 先依原始牌數判名次或爆牌，每張老二使最終扣分 ×2'
+      },
+      {
+        val: 'post_add',
+        title: '固定加罰制',
+        desc: '* 先依原始牌數判名次或爆牌，每張老二額外固定加扣指定分數'
+      }
+    ];
+
+    const T13_HOMERUN_OPTIONS = [
+      {
+        val: 'double',
+        title: '基礎三道總水數 ×2',
+        desc: '* 一人打槍三家時，基礎三道總水數翻倍'
+      },
+      {
+        val: 'plus3',
+        title: '每家額外加罰 +3 水',
+        desc: '* 一人打槍三家時，向三家各額外加收 3 水'
+      },
+      {
+        val: 'none',
+        title: '不額外加成',
+        desc: '* 僅計算三次打槍水數，不另加倍'
+      }
+    ];
+
+    const T13_DRAGON_OPTIONS = [
+      {
+        val: 'full',
+        title: '大吃小收全額 13 水',
+        desc: '* 一條龍直接向小報到收取 13 水'
+      },
+      {
+        val: 'diff',
+        title: '收取差額 10 水',
+        desc: '* 扣除小報到 3 水後收取差額 10 水'
+      }
+    ];
+
+    // 6 Pairwise connections with SVG % coordinates and staggered label positions
+    const PAIR_LINES = [
+      { idx: 0, sA: 0, sB: 3, x1: '36%', y1: '21%', x2: '24%', y2: '37%', lx: '25%', ly: '26%' }, // Top - Left
+      { idx: 1, sA: 0, sB: 1, x1: '64%', y1: '21%', x2: '76%', y2: '37%', lx: '75%', ly: '26%' }, // Top - Right
+      { idx: 2, sA: 1, sB: 2, x1: '76%', y1: '63%', x2: '64%', y2: '79%', lx: '75%', ly: '74%' }, // Right - Bottom
+      { idx: 3, sA: 2, sB: 3, x1: '36%', y1: '79%', x2: '24%', y2: '63%', lx: '25%', ly: '74%' }, // Bottom - Left
+      { idx: 4, sA: 0, sB: 2, x1: '50%', y1: '27%', x2: '50%', y2: '73%', lx: '50%', ly: '38%' }, // Top - Bottom
+      { idx: 5, sA: 3, sB: 1, x1: '29%', y1: '50%', x2: '71%', y2: '50%', lx: '65%', ly: '50%' }  // Left - Right
+    ];
+
+    const SPECIAL_HANDS = [
+      { key: 'front3',   label: '頭道衝三',   water: 2, lane: 0, tier: 1 },
+      { key: 'midFull',  label: '中道葫蘆',   water: 1, lane: 1, tier: 2 },
+      { key: 'backQuad', label: '尾道鐵支',   water: 3, lane: 2, tier: 3 },
+      { key: 'midQuad',  label: '中道鐵支',   water: 7, lane: 1, tier: 3 },
+      { key: 'backSF',   label: '尾道同花順', water: 4, lane: 2, tier: 4 },
+      { key: 'midSF',    label: '中道同花順', water: 9, lane: 1, tier: 4 }
+    ];
+
+    const LANE_NAMES = ['頭道', '中道', '尾道'];
+
+    let isReadOnlySnapshot = false;
+    let wakeLockSentinel = null;
+    let wakeLockDesired = false;
+    let editingRoundId = null;
+    let editDraftScores = {};
+    let t13FocusSeat = 0;
+
+    // Single vs Double tap state for Big Two table
+    let tapTimer = null;
+    let lastTapSeat = null;
+    let lastTapTime = 0;
+
+    // Persistent Saved Player Pool
+    let savedPlayers = [
+      { id: 'p1', name: '玩家A' },
+      { id: 'p2', name: '玩家B' },
+      { id: 'p3', name: '玩家C' },
+      { id: 'p4', name: '玩家D' }
+    ];
+
+    // Active Session State
+    let session = {
+      config: {
+        title: '撲克戰績',
+        targetRounds: 0,
+        rate: 10,
+        currency: 'TWD',
+        direction: 'cw', // 'cw' (0->1->2->3) or 'ccw' (0->3->2->1)
+        enableBig2: false,
+        enable13: false,
+        b2Engine: 'tier', // 'tier' | 'count' | 'free'
+        b2TierTwoRule: 'pre_mult', // 'pre_mult' | 'post_mult' | 'post_add'
+        b2TierAddVal: 3,
+        t13Engine: 'matrix', // 'matrix' | 'free'
+        t13HomeRun: 'double', // 'double' | 'plus3' | 'none'
+        t13DragonVsSmall: 'full', // 'full' (13) | 'diff' (10)
+        b2Base: 1,
+        b2T1: 8,
+        b2M1: 2,
+        b2M13: 4
+      },
+      seats: ['p1', 'p2', 'p3', 'p4'],
+      ledger: []
+    };
+
+    function createFreshB2Inputs() {
+      return {
+        0: { entered: false, cards: 5, twos: 0 },
+        1: { entered: false, cards: 5, twos: 0 },
+        2: { entered: false, cards: 5, twos: 0 },
+        3: { entered: false, cards: 5, twos: 0 }
+      };
+    }
+
+    function createFreshT13State() {
+      const players = {};
+      for (let s = 0; s < 4; s++) {
+        players[s] = {
+          natural: 'none', // 'none' | 'small' | 'dragon'
+          bonuses: {}
+        };
+      }
+      const pairs = PAIR_LINES.map(() => ({
+        lanes: ['unset', 'unset', 'unset'] // 'unset' | 'winA' | 'winB' | 'tie'
+      }));
+      return { players, pairs };
+    }
+
+    // Ephemeral UI Input State
+    let ui = {
+      activeTab: 'score',
+      activeGame: 'big2',
+      b2WinnerSeat: null,
+      b2PopoverSeat: null,
+      b2Inputs: createFreshB2Inputs(),
+      b2FreeScores: { 0: 0, 1: 0, 2: 0, 3: 0 },
+      t13Data: createFreshT13State(),
+      t13FreeScores: { 0: 0, 1: 0, 2: 0, 3: 0 }
+    };
+
+    // ==================== CUSTOM NOTICE & CONFIRM DIALOGS ====================
+    function showNotice(msg) {
+      document.getElementById('noticeModalMsg').textContent = msg;
+      document.getElementById('noticeModal').classList.add('open');
+    }
+
+    function showConfirm(msg, onConfirm) {
+      document.getElementById('confirmModalMsg').textContent = msg;
+      const okBtn = document.getElementById('confirmModalOkBtn');
+      okBtn.onclick = () => {
+        closeModal('confirmModal');
+        onConfirm();
+      };
+      document.getElementById('confirmModal').classList.add('open');
+    }
+
+    // ==================== INITIALIZATION ====================
+    function init() {
+      const savedPoolRaw = localStorage.getItem(PLAYERS_KEY) || localStorage.getItem('poker_saved_players_v7');
+      if (savedPoolRaw) {
+        try {
+          const parsedPool = JSON.parse(savedPoolRaw);
+          if (Array.isArray(parsedPool) && parsedPool.length > 0) {
+            savedPlayers = parsedPool;
+            localStorage.setItem(PLAYERS_KEY, JSON.stringify(savedPlayers));
+          }
+        } catch (e) {}
+      }
+
+      const hash = window.location.hash || '';
+      if (hash.startsWith('#snap=')) {
+        try {
+          const encoded = hash.slice(6);
+          const jsonStr = decodeURIComponent(escape(atob(encoded)));
+          const snapData = JSON.parse(jsonStr);
+          if (snapData && snapData.config && snapData.ledger) {
+            session = {
+              config: Object.assign({}, session.config, snapData.config),
+              seats: snapData.seats || ['p1', 'p2', 'p3', 'p4'],
+              ledger: snapData.ledger
+            };
+            if (Array.isArray(snapData.players)) {
+              savedPlayers = snapData.players;
+            }
+            isReadOnlySnapshot = true;
+            document.getElementById('readonlyBanner').style.display = 'flex';
+          }
+        } catch (e) {
+          console.error('Snapshot parse failed:', e);
+        }
+      } else {
+        const savedSessionRaw = localStorage.getItem(SESSION_KEY);
+        if (savedSessionRaw) {
+          try {
+            const parsed = JSON.parse(savedSessionRaw);
+            if (parsed && parsed.config && parsed.seats) {
+              session = {
+                config: Object.assign({}, session.config, parsed.config),
+                seats: parsed.seats,
+                ledger: parsed.ledger || []
+              };
+            }
+          } catch (e) {}
+        }
+      }
+
+      ensureValidSeats();
+      syncActiveGameAvailability();
+      syncConfigInputs();
+      renderAll();
+    }
+
+    function ensureValidSeats() {
+      let idx = 1;
+      while (savedPlayers.length < 4) {
+        const candidateId = 'p_auto_' + Date.now() + '_' + idx;
+        savedPlayers.push({ id: candidateId, name: `玩家${savedPlayers.length + 1}` });
+        idx++;
+      }
+      const used = new Set();
+      for (let s = 0; s < 4; s++) {
+        const pid = session.seats[s];
+        const exists = savedPlayers.some(p => p.id === pid);
+        if (!exists || used.has(pid)) {
+          const replacement = savedPlayers.find(p => !used.has(p.id));
+          if (replacement) {
+            session.seats[s] = replacement.id;
+            used.add(replacement.id);
+          }
+        } else {
+          used.add(pid);
+        }
+      }
+    }
+
+    function saveSession() {
+      if (isReadOnlySnapshot) return;
+      localStorage.setItem(SESSION_KEY, JSON.stringify(session));
+    }
+
+    function savePlayerPool() {
+      if (isReadOnlySnapshot) return;
+      localStorage.setItem(PLAYERS_KEY, JSON.stringify(savedPlayers));
+    }
+
+    function importSnapshotToLocal() {
+      isReadOnlySnapshot = false;
+      window.history.replaceState(null, '', window.location.pathname + window.location.search);
+      document.getElementById('readonlyBanner').style.display = 'none';
+      savePlayerPool();
+      saveSession();
+      renderAll();
+      showNotice('已成功匯入為本機可編輯牌局！');
+    }
+
+    // ==================== WAKE LOCK ====================
+    async function requestScreenWakeLock() {
+      if (!('wakeLock' in navigator)) return false;
+      try {
+        wakeLockSentinel = await navigator.wakeLock.request('screen');
+        updateWakeLockUI(true);
+        wakeLockSentinel.addEventListener('release', () => {
+          wakeLockSentinel = null;
+          if (!wakeLockDesired) updateWakeLockUI(false);
+        });
+        return true;
+      } catch (err) {
+        return false;
+      }
+    }
+
+    function updateWakeLockUI(isOn) {
+      const btn = document.getElementById('wakeLockBtn');
+      btn.textContent = isOn ? '☀️ 螢幕恆亮: 開' : '☀️ 螢幕恆亮: 關';
+      btn.classList.toggle('active', isOn);
+    }
+
+    async function toggleWakeLock() {
+      if (!('wakeLock' in navigator)) {
+        showNotice('您的瀏覽器不支援網頁螢幕恆亮功能，請至手機設定延長自動鎖定時間。');
+        return;
+      }
+      if (wakeLockDesired && wakeLockSentinel) {
+        wakeLockDesired = false;
+        await wakeLockSentinel.release();
+        wakeLockSentinel = null;
+        updateWakeLockUI(false);
+      } else {
+        wakeLockDesired = true;
+        const ok = await requestScreenWakeLock();
+        if (!ok) {
+          wakeLockDesired = false;
+          updateWakeLockUI(false);
+          if (window.location.protocol === 'file:') {
+            showNotice('直接開啟手機本機下載的 .html 檔案無法啟用螢幕恆亮，部署至 GitHub Pages 網址開啟即可正常使用！');
+          } else {
+            showNotice('無法啟用螢幕恆亮（請確認手機未開啟低耗電省電模式）。');
+          }
+        }
+      }
+    }
+
+    document.addEventListener('visibilitychange', async () => {
+      if (wakeLockDesired && document.visibilityState === 'visible') {
+        await requestScreenWakeLock();
+      }
+    });
+
+    // ==================== NAVIGATION & CONFIG ====================
+    function switchTab(tabName) {
+      ui.activeTab = tabName;
+      ui.b2PopoverSeat = null;
+      document.querySelectorAll('.tab-panel').forEach(el => el.classList.remove('active'));
+      document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
+      document.getElementById('tab-' + tabName).classList.add('active');
+      document.getElementById('nav-' + tabName).classList.add('active');
+      renderAll();
+    }
+
+    function goToSettlement() {
+      switchTab('stats');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function syncActiveGameAvailability() {
+      const { enableBig2, enable13 } = session.config;
+      const noGameEl = document.getElementById('noGameEnabledPanel');
+      const singleBannerEl = document.getElementById('singleGameBanner');
+      const switcherEl = document.getElementById('gameSwitcherBar');
+      const panelB2 = document.getElementById('panel-big2');
+      const panel13 = document.getElementById('panel-13');
+
+      if (!enableBig2 && !enable13) {
+        noGameEl.style.display = 'block';
+        singleBannerEl.style.display = 'none';
+        switcherEl.style.display = 'none';
+        panelB2.style.display = 'none';
+        panel13.style.display = 'none';
+        return;
+      }
+
+      noGameEl.style.display = 'none';
+
+      if (enableBig2 && !enable13) {
+        ui.activeGame = 'big2';
+        switcherEl.style.display = 'none';
+        singleBannerEl.style.display = 'flex';
+        document.getElementById('singleGameTitle').textContent = '🀄 大老二';
+        document.getElementById('singleGameMode').textContent = B2_ENGINE_LABELS[session.config.b2Engine || 'tier'];
+      } else if (!enableBig2 && enable13) {
+        ui.activeGame = '13';
+        switcherEl.style.display = 'none';
+        singleBannerEl.style.display = 'flex';
+        document.getElementById('singleGameTitle').textContent = '🃏 十三支';
+        document.getElementById('singleGameMode').textContent = T13_ENGINE_LABELS[session.config.t13Engine || 'matrix'];
+      } else {
+        singleBannerEl.style.display = 'none';
+        switcherEl.style.display = 'flex';
+        if (ui.activeGame !== 'big2' && ui.activeGame !== '13') {
+          ui.activeGame = 'big2';
+        }
+      }
+
+      document.getElementById('gameBtn-big2').classList.toggle('active', ui.activeGame === 'big2');
+      document.getElementById('gameBtn-13').classList.toggle('active', ui.activeGame === '13');
+      panelB2.style.display = ui.activeGame === 'big2' ? 'block' : 'none';
+      panel13.style.display = ui.activeGame === '13' ? 'block' : 'none';
+    }
+
+    function switchGame(game) {
+      if (game === 'big2' && !session.config.enableBig2) return;
+      if (game === '13' && !session.config.enable13) return;
+      ui.activeGame = game;
+      ui.b2PopoverSeat = null;
+      syncActiveGameAvailability();
+      renderAll();
+    }
+
+    function toggleGameEnabled(game) {
+      if (isReadOnlySnapshot) return;
+      if (game === 'big2') {
+        session.config.enableBig2 = !session.config.enableBig2;
+        if (session.config.enableBig2 && !session.config.enable13) {
+          ui.activeGame = 'big2';
+        }
+      } else if (game === '13') {
+        session.config.enable13 = !session.config.enable13;
+        if (session.config.enable13 && !session.config.enableBig2) {
+          ui.activeGame = '13';
+        }
+      }
+      saveSession();
+      syncActiveGameAvailability();
+      renderAll();
+    }
+
+    function toggleDirection() {
+      if (isReadOnlySnapshot) return;
+      session.config.direction = session.config.direction === 'cw' ? 'ccw' : 'cw';
+      saveSession();
+      renderAll();
+    }
+
+    function selectConfigOption(key, val) {
+      if (isReadOnlySnapshot) return;
+      session.config[key] = val;
+      saveSession();
+      renderAll();
+    }
+
+    function syncConfigInputs() {
+      document.getElementById('headerTitle').textContent = '🃏 ' + session.config.title;
+      document.getElementById('cfgTitle').value = session.config.title;
+      document.getElementById('cfgTargetRounds').value = session.config.targetRounds || 0;
+      document.getElementById('cfgRate').value = session.config.rate;
+      document.getElementById('cfgCurrency').value = session.config.currency;
+      document.getElementById('cfgB2TierAddVal').value = session.config.b2TierAddVal || 3;
+      document.getElementById('cfgB2Base').value = session.config.b2Base;
+      document.getElementById('cfgB2T1').value = session.config.b2T1;
+      document.getElementById('cfgB2M1').value = session.config.b2M1;
+      document.getElementById('cfgB2M13').value = session.config.b2M13;
+      document.getElementById('rateDisplayBadge').textContent = `1分 = ${session.config.rate} ${session.config.currency}`;
+      document.getElementById('settlementCurrencyBadge').textContent = session.config.currency;
+    }
+
+    function updateConfig() {
+      if (isReadOnlySnapshot) return;
+      session.config.title = document.getElementById('cfgTitle').value.trim() || '撲克戰績';
+      session.config.targetRounds = Math.max(0, Math.floor(Number(document.getElementById('cfgTargetRounds').value) || 0));
+      session.config.rate = Math.max(0, Number(document.getElementById('cfgRate').value) || 0);
+      session.config.currency = document.getElementById('cfgCurrency').value.trim() || 'TWD';
+      session.config.b2TierAddVal = Math.max(1, Number(document.getElementById('cfgB2TierAddVal').value) || 3);
+      session.config.b2Base = Math.max(1, Number(document.getElementById('cfgB2Base').value) || 1);
+      session.config.b2T1 = Math.min(13, Math.max(2, Number(document.getElementById('cfgB2T1').value) || 8));
+      session.config.b2M1 = Math.max(1, Number(document.getElementById('cfgB2M1').value) || 2);
+      session.config.b2M13 = Math.max(1, Number(document.getElementById('cfgB2M13').value) || 4);
+      saveSession();
+      syncConfigInputs();
+      renderAll();
+    }
+
+    function getPlayerName(playerId, roundSnapshotNames) {
+      if (roundSnapshotNames && roundSnapshotNames[playerId]) {
+        return roundSnapshotNames[playerId];
+      }
+      const p = savedPlayers.find(x => x.id === playerId);
+      return p ? p.name : '已移除玩家';
+    }
+
+    function getRoundDisplayLabel() {
+      const nextRound = session.ledger.length + 1;
+      const target = session.config.targetRounds || 0;
+      return target > 0 ? `第 ${nextRound} / ${target} 局` : `第 ${nextRound} 局`;
+    }
+
+    function getTurnOrderMap(winnerSeat) {
+      const map = {};
+      for (let step = 1; step <= 3; step++) {
+        const seatIdx = session.config.direction === 'cw'
+          ? (winnerSeat + step) % 4
+          : (winnerSeat - step + 4) % 4;
+        map[seatIdx] = step;
+      }
+      return map;
+    }
+
+    // ==================== BIG TWO SINGLE-SCREEN TABLE ====================
+    function setBig2Engine(engine) {
+      if (isReadOnlySnapshot) return;
+      session.config.b2Engine = engine;
+      ui.b2PopoverSeat = null;
+      saveSession();
+      renderAll();
+    }
+
+    function resetBig2Inputs() {
+      ui.b2WinnerSeat = null;
+      ui.b2PopoverSeat = null;
+      ui.b2Inputs = createFreshB2Inputs();
+      ui.b2FreeScores = { 0: 0, 1: 0, 2: 0, 3: 0 };
+      renderBig2();
+    }
+
+    function handleBig2SeatTap(event, seatIdx) {
+      event.stopPropagation();
+      const now = Date.now();
+      if (lastTapSeat === seatIdx && (now - lastTapTime) < 280) {
+        clearTimeout(tapTimer);
+        lastTapSeat = null;
+        lastTapTime = 0;
+        selectBig2Winner(seatIdx);
+      } else {
+        lastTapSeat = seatIdx;
+        lastTapTime = now;
+        clearTimeout(tapTimer);
+        tapTimer = setTimeout(() => {
+          lastTapSeat = null;
+          if (seatIdx === ui.b2WinnerSeat) {
+            ui.b2PopoverSeat = null;
+          } else {
+            if (!ui.b2Inputs[seatIdx].entered) {
+              ui.b2Inputs[seatIdx].entered = true;
+              ui.b2Inputs[seatIdx].cards = 5;
+              ui.b2Inputs[seatIdx].twos = 0;
+            }
+            ui.b2PopoverSeat = (ui.b2PopoverSeat === seatIdx) ? null : seatIdx;
+          }
+          renderBig2();
+        }, 240);
+      }
+    }
+
+    function handleTableBackdropClick(event) {
+      if (event.target.id === 'b2TableWrapper' || event.target.id === 'b2TableGrid') {
+        if (ui.b2PopoverSeat !== null) {
+          ui.b2PopoverSeat = null;
+          renderBig2();
+        }
+      }
+    }
+
+    function selectBig2Winner(seatIdx) {
+      const prevWinner = ui.b2WinnerSeat;
+      ui.b2WinnerSeat = seatIdx;
+      ui.b2PopoverSeat = null;
+      if (prevWinner !== null && prevWinner !== seatIdx) {
+        ui.b2Inputs[prevWinner] = { entered: false, cards: 5, twos: 0 };
+      }
+      ui.b2Inputs[seatIdx] = { entered: true, cards: 0, twos: 0 };
+      renderBig2();
+    }
+
+    function adjustB2Cards(seatIdx, delta) {
+      ui.b2Inputs[seatIdx].entered = true;
+      const cur = ui.b2Inputs[seatIdx].cards || 5;
+      const next = Math.min(13, Math.max(1, cur + delta));
+      ui.b2Inputs[seatIdx].cards = next;
+      if (ui.b2Inputs[seatIdx].twos > next) {
+        ui.b2Inputs[seatIdx].twos = next;
+      }
+      renderBig2();
+    }
+
+    function setB2Cards(seatIdx, val) {
+      ui.b2Inputs[seatIdx].entered = true;
+      ui.b2Inputs[seatIdx].cards = val;
+      if (ui.b2Inputs[seatIdx].twos > val) {
+        ui.b2Inputs[seatIdx].twos = val;
+      }
+      renderBig2();
+    }
+
+    function setB2Twos(seatIdx, twos) {
+      ui.b2Inputs[seatIdx].entered = true;
+      const maxTwos = Math.min(4, ui.b2Inputs[seatIdx].cards);
+      ui.b2Inputs[seatIdx].twos = Math.min(maxTwos, twos);
+      renderBig2();
+    }
+
+    function adjustB2Free(seatIdx, delta) {
+      ui.b2FreeScores[seatIdx] = (ui.b2FreeScores[seatIdx] || 0) + delta;
+      renderBig2();
+    }
+
+    function getTotalEnteredTwos() {
+      let sum = 0;
+      for (let s = 0; s < 4; s++) {
+        if (s !== ui.b2WinnerSeat && ui.b2Inputs[s].entered) {
+          sum += Number(ui.b2Inputs[s].twos) || 0;
+        }
+      }
+      return sum;
+    }
+
+    function calculateBig2Preview() {
+      const b2Engine = session.config.b2Engine || 'tier';
+      const result = {
+        scores: { 0: 0, 1: 0, 2: 0, 3: 0 },
+        bustedSeats: [],
+        twosHeldByPlayer: {},
+        detailsList: [],
+        isComplete: false,
+        valid: true
+      };
+
+      if (b2Engine === 'free') {
+        let sum = 0;
+        for (let s = 0; s < 4; s++) {
+          const val = Number(ui.b2FreeScores[s]) || 0;
+          result.scores[s] = val;
+          sum += val;
+        }
+        result.isComplete = true;
+        result.valid = (sum === 0);
+        return result;
+      }
+
+      const winnerSeat = ui.b2WinnerSeat;
+      if (winnerSeat === null) {
+        return result;
+      }
+
+      const loserSeats = [0, 1, 2, 3].filter(s => s !== winnerSeat);
+      const enteredLosers = loserSeats.filter(s => ui.b2Inputs[s].entered);
+      result.isComplete = (enteredLosers.length === 3);
+
+      const turnMap = getTurnOrderMap(winnerSeat);
+
+      enteredLosers.forEach(s => {
+        const pid = session.seats[s];
+        result.twosHeldByPlayer[pid] = ui.b2Inputs[s].twos;
+      });
+
+      if (b2Engine === 'tier') {
+        const twoRule = session.config.b2TierTwoRule || 'pre_mult';
+        const addVal = Math.max(1, Number(session.config.b2TierAddVal) || 3);
+
+        if (twoRule === 'pre_mult') {
+          const nonBusted = [];
+
+          enteredLosers.forEach(s => {
+            const cards = Math.max(1, ui.b2Inputs[s].cards || 1);
+            const twos = ui.b2Inputs[s].twos || 0;
+
+            if (cards === 13) {
+              const penalty = 9 + 3 * twos;
+              result.scores[s] = -penalty;
+              result.bustedSeats.push(s);
+            } else {
+              let kMin = 0;
+              while (cards * Math.pow(2, kMin) < 10) {
+                kMin++;
+              }
+              if (twos >= kMin) {
+                const overflow = twos - kMin;
+                const penalty = 6 + 3 * overflow;
+                result.scores[s] = -penalty;
+                result.bustedSeats.push(s);
+              } else {
+                const eff = cards * Math.pow(2, twos);
+                nonBusted.push({ seat: s, eff, turn: turnMap[s] });
+              }
+            }
+          });
+
+          nonBusted.sort((a, b) => (b.eff !== a.eff ? b.eff - a.eff : a.turn - b.turn));
+          const m = nonBusted.length;
+          nonBusted.forEach((item, idx) => {
+            result.scores[item.seat] = -(m - idx);
+          });
+        } else {
+          const nonBusted = [];
+          const basePenalties = {};
+
+          enteredLosers.forEach(s => {
+            const cards = Math.max(1, ui.b2Inputs[s].cards || 1);
+            if (cards === 13) {
+              basePenalties[s] = 9;
+              result.bustedSeats.push(s);
+            } else if (cards >= 10) {
+              basePenalties[s] = 6;
+              result.bustedSeats.push(s);
+            } else {
+              nonBusted.push({ seat: s, cards, turn: turnMap[s] });
+            }
+          });
+
+          nonBusted.sort((a, b) => (b.cards !== a.cards ? b.cards - a.cards : a.turn - b.turn));
+          const m = nonBusted.length;
+          nonBusted.forEach((item, idx) => {
+            basePenalties[item.seat] = m - idx;
+          });
+
+          enteredLosers.forEach(s => {
+            const twos = ui.b2Inputs[s].twos || 0;
+            let finalPenalty = basePenalties[s];
+            if (twoRule === 'post_mult') {
+              finalPenalty = basePenalties[s] * Math.pow(2, twos);
+            } else if (twoRule === 'post_add') {
+              finalPenalty = basePenalties[s] + addVal * twos;
+            }
+            result.scores[s] = -finalPenalty;
+          });
+        }
+      } else if (b2Engine === 'count') {
+        const { b2Base, b2T1, b2M1, b2M13 } = session.config;
+        enteredLosers.forEach(s => {
+          const cards = Math.max(1, ui.b2Inputs[s].cards || 1);
+          const twos = ui.b2Inputs[s].twos || 0;
+          let cardMult = 1;
+          if (cards === 13) cardMult = b2M13;
+          else if (cards >= b2T1) cardMult = b2M1;
+          const twoMult = Math.pow(2, twos);
+          const penalty = cards * b2Base * cardMult * twoMult;
+          result.scores[s] = -penalty;
+          if (cards >= b2T1) result.bustedSeats.push(s);
+        });
+      }
+
+      let winnerGain = 0;
+      enteredLosers.forEach(s => {
+        winnerGain += Math.abs(result.scores[s]);
+      });
+      result.scores[winnerSeat] = winnerGain;
+
+      // Ledger details WITHOUT repeated score numbers
+      result.detailsList.push(`🏆 贏家：${getPlayerName(session.seats[winnerSeat])}`);
+      enteredLosers.forEach(s => {
+        const pName = getPlayerName(session.seats[s]);
+        const { cards, twos } = ui.b2Inputs[s];
+        const shutTag = cards === 13 ? '【全關】' : '';
+        const twoTag = twos > 0 ? `．抱${twos}張二` : '';
+        result.detailsList.push(`${pName}：剩${cards}張${shutTag}${twoTag}`);
+      });
+
+      return result;
+    }
+
+    function renderBig2() {
+      const b2Engine = session.config.b2Engine || 'tier';
+      document.getElementById('b2StandardInputs').style.display = b2Engine === 'free' ? 'none' : 'block';
+      document.getElementById('b2FreeInputs').style.display = b2Engine === 'free' ? 'block' : 'none';
+
+      if (b2Engine === 'free') {
+        let sum = 0;
+        let freeHtml = '';
+        for (let s = 0; s < 4; s++) {
+          const val = ui.b2FreeScores[s] || 0;
+          sum += val;
+          freeHtml += `
+            <div class="loser-card row-between">
+              <span style="font-weight:800;">${escapeHtml(getPlayerName(session.seats[s]))}</span>
+              <div class="stepper-group">
+                <button class="step-btn" onclick="adjustB2Free(${s}, -1)">−</button>
+                <div class="step-val ${val > 0 ? 'score-pos' : val < 0 ? 'score-neg' : ''}">${val > 0 ? '+' + val : val}</div>
+                <button class="step-btn" onclick="adjustB2Free(${s}, 1)">＋</button>
+              </div>
+            </div>
+          `;
+        }
+        document.getElementById('b2FreeContainer').innerHTML = freeHtml;
+        const badge = document.getElementById('b2FreeSumBadge');
+        badge.textContent = sum === 0 ? '總和: 0 ✅' : `總和: ${sum > 0 ? '+' + sum : sum} ❌`;
+        badge.style.color = sum === 0 ? 'var(--win)' : 'var(--lose)';
+        return;
+      }
+
+      const preview = calculateBig2Preview();
+      const posClasses = ['seat-top', 'seat-right', 'seat-bottom', 'seat-left'];
+      let tableHtml = '';
+
+      for (let s = 0; s < 4; s++) {
+        const pid = session.seats[s];
+        const isWin = (s === ui.b2WinnerSeat);
+        const inp = ui.b2Inputs[s];
+        const isEntered = isWin || inp.entered;
+        const isBust = preview.bustedSeats.includes(s);
+        const isEditing = (ui.b2PopoverSeat === s);
+
+        let subHtml = '';
+        let badgeHtml = `<div class="seat-badge pending-badge">待輸入</div>`;
+
+        if (isWin) {
+          subHtml = `<div class="seat-sub">🏆 本局贏家</div>`;
+          const sc = preview.scores[s];
+          badgeHtml = `<div class="seat-badge">+${sc} 分</div>`;
+        } else if (inp.entered) {
+          subHtml = `<div class="seat-sub">剩${inp.cards}張．${inp.twos}張二</div>`;
+          const sc = preview.scores[s];
+          badgeHtml = `<div class="seat-badge">${sc} 分</div>`;
+        }
+
+        const stateCls = isWin
+          ? 'is-winner'
+          : isBust
+            ? 'is-busted'
+            : isEntered
+              ? 'is-entered'
+              : 'is-pending';
+
+        tableHtml += `
+          <div class="seat-box ${posClasses[s]} ${stateCls} ${isEditing ? 'is-editing' : ''}"
+               onclick="handleBig2SeatTap(event, ${s})">
+            <div class="seat-player-name">${escapeHtml(getPlayerName(pid))}</div>
+            ${subHtml}
+            ${badgeHtml}
+          </div>
+        `;
+      }
+
+      tableHtml += `
+        <div class="table-center">
+          <div class="round-circle">
+            <div class="round-circle-label">目前進度</div>
+            <div class="round-circle-num">${getRoundDisplayLabel()}</div>
+          </div>
+        </div>
+      `;
+      document.getElementById('b2TableGrid').innerHTML = tableHtml;
+
+      const host = document.getElementById('b2PopoverHost');
+      if (ui.b2PopoverSeat !== null && ui.b2PopoverSeat !== ui.b2WinnerSeat) {
+        const s = ui.b2PopoverSeat;
+        const inp = ui.b2Inputs[s];
+        let twoBtns = '';
+        for (let t = 0; t <= 4; t++) {
+          twoBtns += `<button class="two-pill ${inp.twos === t ? 'active' : ''}" onclick="setB2Twos(${s}, ${t})">${t}</button>`;
+        }
+        host.innerHTML = `
+          <div class="b2-popover pos-${s}" onclick="event.stopPropagation()">
+            <div class="row-between">
+              <span style="font-weight:900; color:var(--primary); font-size:15px;">${escapeHtml(getPlayerName(session.seats[s]))}</span>
+              <button class="pill-btn active" style="min-height:30px; padding:0 10px;" onclick="ui.b2PopoverSeat=null; renderBig2();">完成</button>
+            </div>
+
+            <div class="pop-section">
+              <div class="pop-label-row">
+                <span>剩餘張數</span>
+              </div>
+              <div class="pop-stepper-row">
+                <button class="mini-step-btn" onclick="adjustB2Cards(${s}, -1)">−</button>
+                <div class="pop-val-box">${inp.cards} 張</div>
+                <button class="mini-step-btn" onclick="adjustB2Cards(${s}, 1)">＋</button>
+                <button class="all-shut-btn ${inp.cards === 13 ? 'active' : ''}" onclick="setB2Cards(${s}, 13)">13全關</button>
+              </div>
+            </div>
+
+            <div class="pop-section">
+              <div class="pop-label-row">
+                <span>持有老二</span>
+              </div>
+              <div class="two-pills">${twoBtns}</div>
+            </div>
+          </div>
+        `;
+      } else {
+        host.innerHTML = '';
+      }
+    }
+
+    function recordBig2Round() {
+      if (isReadOnlySnapshot) {
+        showNotice('唯讀快照模式無法新增紀錄，請先點擊上方「匯入為可編輯牌局」。');
+        return;
+      }
+
+      const b2Engine = session.config.b2Engine || 'tier';
+
+      if (b2Engine !== 'free') {
+        if (ui.b2WinnerSeat === null) {
+          showNotice('請先雙擊設定本局贏家！！');
+          return;
+        }
+        const missing = [0, 1, 2, 3]
+          .filter(s => s !== ui.b2WinnerSeat && !ui.b2Inputs[s].entered)
+          .map(s => getPlayerName(session.seats[s]));
+        if (missing.length > 0) {
+          showNotice(`${missing.join('、')}尚未輸入張數！！`);
+          return;
+        }
+        const totalTwos = getTotalEnteredTwos();
+        if (totalTwos > 4) {
+          showNotice('是有幾張老二！！');
+          return;
+        }
+      }
+
+      const preview = calculateBig2Preview();
+      if (!preview.valid) {
+        showNotice('四家分數總和必須等於 0！！');
+        return;
+      }
+
+      const delta = {};
+      const snapshotNames = {};
+      for (let s = 0; s < 4; s++) {
+        const pid = session.seats[s];
+        delta[pid] = preview.scores[s];
+        snapshotNames[pid] = getPlayerName(pid);
+      }
+
+      const winnerId = ui.b2WinnerSeat !== null ? session.seats[ui.b2WinnerSeat] : null;
+      const bustedIds = preview.bustedSeats.map(s => session.seats[s]);
+
+      session.ledger.push({
+        id: 'r_' + Date.now(),
+        timestamp: Date.now(),
+        game: 'big2',
+        subMode: b2Engine,
+        delta: Object.assign({}, delta),
+        originalDelta: Object.assign({}, delta),
+        names: snapshotNames,
+        details: preview.detailsList,
+        meta: {
+          winnerId,
+          bustedIds,
+          twosHeld: preview.twosHeldByPlayer
+        }
+      });
+
+      resetBig2Inputs();
+      saveSession();
+      renderAll();
+      flashButton('submitBig2Btn', '🎉 已記錄本局！');
+      checkTargetRoundsReached();
+    }
+
+    // ==================== THIRTEEN CARDS (UNSET -> WIN -> LOSE -> TIE -> WIN) ====================
+    function setT13Engine(engine) {
+      if (isReadOnlySnapshot) return;
+      session.config.t13Engine = engine;
+      saveSession();
+      renderAll();
+    }
+
+    function openT13PlayerModal(seatIdx) {
+      t13FocusSeat = seatIdx;
+      const focusName = getPlayerName(session.seats[seatIdx]);
+      document.getElementById('t13ModalTitle').textContent = `🃏 ${focusName} 的本局牌況`;
+      renderT13PlayerModal();
+      document.getElementById('t13PlayerModal').classList.add('open');
+    }
+
+    function setFocusNatural(type) {
+      ui.t13Data.players[t13FocusSeat].natural = type;
+      renderT13PlayerModal();
+      renderT13();
+    }
+
+    function toggleFocusBonus(bonusKey) {
+      const bMap = ui.t13Data.players[t13FocusSeat].bonuses;
+      const handDef = SPECIAL_HANDS.find(h => h.key === bonusKey);
+      if (!handDef) return;
+
+      const turningOn = !bMap[bonusKey];
+
+      if (turningOn) {
+        SPECIAL_HANDS.forEach(h => {
+          if (h.lane === handDef.lane) {
+            bMap[h.key] = false;
+          }
+        });
+        bMap[bonusKey] = true;
+
+        if (handDef.key === 'midSF') {
+          bMap.backQuad = false;
+          bMap.backSF = true;
+        } else if (handDef.key === 'midQuad') {
+          if (!bMap.backSF) {
+            bMap.backQuad = true;
+          }
+        }
+      } else {
+        bMap[bonusKey] = false;
+
+        if (handDef.key === 'backSF') {
+          bMap.midSF = false;
+        } else if (handDef.key === 'backQuad') {
+          bMap.midQuad = false;
+          bMap.midSF = false;
+        }
+      }
+
+      renderT13PlayerModal();
+      renderT13();
+    }
+
+    function getSeatLaneTier(seatIdx, laneIdx) {
+      const bMap = ui.t13Data.players[seatIdx].bonuses;
+      let maxTier = 0;
+      SPECIAL_HANDS.forEach(h => {
+        if (h.lane === laneIdx && bMap[h.key] && h.tier > maxTier) {
+          maxTier = h.tier;
+        }
+      });
+      return maxTier;
+    }
+
+    function getSeatLaneBonusWater(seatIdx, laneIdx) {
+      const bMap = ui.t13Data.players[seatIdx].bonuses;
+      let sum = 0;
+      SPECIAL_HANDS.forEach(h => {
+        if (h.lane === laneIdx && bMap[h.key]) {
+          sum += h.water;
+        }
+      });
+      return sum;
+    }
+
+    function getSeatTotalBonusWater(seatIdx) {
+      return getSeatLaneBonusWater(seatIdx, 0) +
+             getSeatLaneBonusWater(seatIdx, 1) +
+             getSeatLaneBonusWater(seatIdx, 2);
+    }
+
+    function findPairLine(seat1, seat2) {
+      return PAIR_LINES.find(d => (d.sA === seat1 && d.sB === seat2) || (d.sA === seat2 && d.sB === seat1));
+    }
+
+    function getRelativeLaneState(focusSeat, oppSeat, laneIdx) {
+      const tierFocus = getSeatLaneTier(focusSeat, laneIdx);
+      const tierOpp = getSeatLaneTier(oppSeat, laneIdx);
+
+      if (tierFocus > tierOpp) {
+        return { state: 'winFocus', locked: true };
+      }
+      if (tierOpp > tierFocus) {
+        return { state: 'winOpp', locked: true };
+      }
+
+      const def = findPairLine(focusSeat, oppSeat);
+      const raw = ui.t13Data.pairs[def.idx].lanes[laneIdx];
+      const isA = (def.sA === focusSeat);
+
+      if (raw === 'unset' || raw === 'tie') {
+        return { state: raw, locked: false };
+      }
+      if (raw === 'winA') {
+        return { state: isA ? 'winFocus' : 'winOpp', locked: false };
+      }
+      return { state: isA ? 'winOpp' : 'winFocus', locked: false };
+    }
+
+    function toggleLaneResult(oppSeat, laneIdx) {
+      const pFocus = ui.t13Data.players[t13FocusSeat];
+      const pOpp = ui.t13Data.players[oppSeat];
+      if (pFocus.natural !== 'none' || pOpp.natural !== 'none') return;
+
+      const rel = getRelativeLaneState(t13FocusSeat, oppSeat, laneIdx);
+      if (rel.locked) return;
+
+      const def = findPairLine(t13FocusSeat, oppSeat);
+      const pairObj = ui.t13Data.pairs[def.idx];
+      const isA = (def.sA === t13FocusSeat);
+
+      let nextRel = 'winFocus';
+      if (rel.state === 'unset') nextRel = 'winFocus';
+      else if (rel.state === 'winFocus') nextRel = 'winOpp';
+      else if (rel.state === 'winOpp') nextRel = 'tie';
+      else if (rel.state === 'tie') nextRel = 'winFocus';
+
+      if (nextRel === 'tie') {
+        pairObj.lanes[laneIdx] = 'tie';
+      } else if (nextRel === 'winFocus') {
+        pairObj.lanes[laneIdx] = isA ? 'winA' : 'winB';
+      } else {
+        pairObj.lanes[laneIdx] = isA ? 'winB' : 'winA';
+      }
+
+      renderT13PlayerModal();
+      renderT13();
+    }
+
+    function renderT13PlayerModal() {
+      const pFocus = ui.t13Data.players[t13FocusSeat];
+      const opps = [0, 1, 2, 3].filter(s => s !== t13FocusSeat);
+
+      const natOpts = [
+        { val: 'none', label: '無' },
+        { val: 'small', label: '小報到 +3水/家' },
+        { val: 'dragon', label: '一條龍 +13水/家' }
+      ];
+      document.getElementById('t13NaturalGroup').innerHTML = natOpts.map(o => `
+        <button class="pill-btn ${pFocus.natural === o.val ? (o.val === 'none' ? 'active' : 'warn-active') : ''}"
+                style="min-height:42px; font-size:12px;"
+                onclick="setFocusNatural('${o.val}')">${o.label}</button>
+      `).join('');
+
+      document.getElementById('t13BonusGrid').innerHTML = SPECIAL_HANDS.map(h => {
+        const active = !!pFocus.bonuses[h.key];
+        return `
+          <button class="bonus-toggle ${active ? 'active' : ''}" onclick="toggleFocusBonus('${h.key}')">
+            <span>${active ? '✅ ' : ''}${h.label}</span>
+            <span>+${h.water}水</span>
+          </button>
+        `;
+      }).join('');
+
+      let html = `<table class="matrix-table"><thead><tr><th class="matrix-lane-th">道別</th>`;
+      opps.forEach(opp => {
+        html += `<th>${escapeHtml(getPlayerName(session.seats[opp]))}</th>`;
+      });
+      html += `</tr></thead><tbody>`;
+
+      LANE_NAMES.forEach((laneName, laneIdx) => {
+        html += `<tr><th class="matrix-lane-th">${laneName}</th>`;
+        opps.forEach(opp => {
+          const pOpp = ui.t13Data.players[opp];
+          if (pFocus.natural !== 'none' || pOpp.natural !== 'none') {
+            html += `<td class="matrix-cell cell-disabled"><span style="font-size:12px; font-weight:700;">免比</span></td>`;
+            return;
+          }
+
+          const rel = getRelativeLaneState(t13FocusSeat, opp, laneIdx);
+          if (rel.locked) {
+            if (rel.state === 'winFocus') {
+              html += `<td class="matrix-cell cell-win cell-locked"><strong>勝</strong><span class="lock-hint">特殊牌</span></td>`;
+            } else {
+              html += `<td class="matrix-cell cell-lose cell-locked"><strong>負</strong><span class="lock-hint">對手特殊牌</span></td>`;
+            }
+            return;
+          }
+
+          if (rel.state === 'unset') {
+            html += `<td class="matrix-cell" onclick="toggleLaneResult(${opp}, ${laneIdx})"><span class="muted">未比</span></td>`;
+          } else if (rel.state === 'winFocus') {
+            html += `<td class="matrix-cell cell-win" onclick="toggleLaneResult(${opp}, ${laneIdx})"><strong>勝</strong></td>`;
+          } else if (rel.state === 'tie') {
+            html += `<td class="matrix-cell cell-tie" onclick="toggleLaneResult(${opp}, ${laneIdx})"><strong>平</strong></td>`;
+          } else {
+            html += `<td class="matrix-cell cell-lose" onclick="toggleLaneResult(${opp}, ${laneIdx})"><strong>負</strong></td>`;
+          }
+        });
+        html += `</tr>`;
+      });
+
+      html += `</tbody></table>`;
+      document.getElementById('t13MatrixGrid').innerHTML = html;
+    }
+
+    function adjustT13Free(seatIdx, delta) {
+      ui.t13FreeScores[seatIdx] = (ui.t13FreeScores[seatIdx] || 0) + delta;
+      renderT13();
+    }
+
+    function resetT13Inputs() {
+      ui.t13Data = createFreshT13State();
+      ui.t13FreeScores = { 0: 0, 1: 0, 2: 0, 3: 0 };
+      renderT13();
+    }
+
+    function calculateT13Preview() {
+      const t13Engine = session.config.t13Engine || 'matrix';
+      const scores = { 0: 0, 1: 0, 2: 0, 3: 0 };
+      const sweepCounts = { 0: 0, 1: 0, 2: 0, 3: 0 };
+      const pairSummaries = [];
+      const playerNotes = { 0: [], 1: [], 2: [], 3: [] };
+      const ledgerDetails = [];
+
+      if (t13Engine === 'free') {
+        let sum = 0;
+        for (let s = 0; s < 4; s++) {
+          scores[s] = Number(ui.t13FreeScores[s]) || 0;
+          sum += scores[s];
+        }
+        return {
+          scores,
+          sweepCounts,
+          homerunSeat: null,
+          pairSummaries,
+          playerNotes,
+          ledgerDetails,
+          allPairsCompared: true,
+          valid: sum === 0
+        };
+      }
+
+      const dragonVsSmall = session.config.t13DragonVsSmall || 'full';
+      const homerunRule = session.config.t13HomeRun || 'double';
+
+      for (let s = 0; s < 4; s++) {
+        const pObj = ui.t13Data.players[s];
+        if (pObj.natural === 'small') playerNotes[s].push('✨ 小報到');
+        if (pObj.natural === 'dragon') playerNotes[s].push('🐉 一條龍');
+
+        SPECIAL_HANDS.forEach(h => {
+          if (pObj.bonuses[h.key]) {
+            playerNotes[s].push(`⭐ ${h.label}`);
+          }
+        });
+      }
+
+      let allPairsCompared = true;
+
+      const pairEvaluations = PAIR_LINES.map(def => {
+        const natA = ui.t13Data.players[def.sA].natural;
+        const natB = ui.t13Data.players[def.sB].natural;
+
+        if (natA !== 'none' || natB !== 'none') {
+          let baseNetA = 0;
+          if (natA === natB) {
+            baseNetA = 0;
+          } else if (natA === 'dragon' && natB === 'small') {
+            baseNetA = dragonVsSmall === 'diff' ? 10 : 13;
+          } else if (natB === 'dragon' && natA === 'small') {
+            baseNetA = -(dragonVsSmall === 'diff' ? 10 : 13);
+          } else if (natA !== 'none') {
+            baseNetA = natA === 'dragon' ? 13 : 3;
+          } else {
+            baseNetA = -(natB === 'dragon' ? 13 : 3);
+          }
+
+          const bonusNetA = getSeatTotalBonusWater(def.sA) - getSeatTotalBonusWater(def.sB);
+
+          return {
+            def,
+            isCompared: true,
+            hasAnyTouched: true,
+            baseNetA,
+            bonusNetA
+          };
+        }
+
+        const states = [0, 1, 2].map(l => getRelativeLaneState(def.sA, def.sB, l).state);
+        const isCompared = states.every(st => st !== 'unset');
+        const hasAnyTouched = states.some(st => st !== 'unset') ||
+                              getSeatTotalBonusWater(def.sA) > 0 ||
+                              getSeatTotalBonusWater(def.sB) > 0;
+
+        if (!isCompared) {
+          allPairsCompared = false;
+        }
+
+        let rawLaneSum = 0;
+        let bonusNetA = 0;
+
+        [0, 1, 2].forEach(l => {
+          const st = states[l];
+          const bA = getSeatLaneBonusWater(def.sA, l);
+          const bB = getSeatLaneBonusWater(def.sB, l);
+
+          if (st === 'winFocus') {
+            rawLaneSum += 1;
+            bonusNetA += bA;
+          } else if (st === 'winOpp') {
+            rawLaneSum -= 1;
+            bonusNetA -= bB;
+          }
+        });
+
+        let baseNetA = rawLaneSum;
+        if (isCompared) {
+          if (states.every(st => st === 'winFocus')) {
+            sweepCounts[def.sA]++;
+            baseNetA = 6;
+            playerNotes[def.sA].push(`🔫 打槍 ${getPlayerName(session.seats[def.sB])}`);
+          } else if (states.every(st => st === 'winOpp')) {
+            sweepCounts[def.sB]++;
+            baseNetA = -6;
+            playerNotes[def.sB].push(`🔫 打槍 ${getPlayerName(session.seats[def.sA])}`);
+          }
+        }
+
+        return {
+          def,
+          isCompared,
+          hasAnyTouched,
+          baseNetA,
+          bonusNetA
+        };
+      });
+
+      let homerunSeat = null;
+      for (let s = 0; s < 4; s++) {
+        if (sweepCounts[s] === 3) {
+          homerunSeat = s;
+          playerNotes[s].unshift('💥 全壘打');
+          break;
+        }
+      }
+
+      pairEvaluations.forEach(item => {
+        const { def, isCompared, hasAnyTouched, bonusNetA } = item;
+        let baseNetA = item.baseNetA;
+
+        if (homerunSeat !== null) {
+          if (homerunRule === 'double') {
+            baseNetA *= 2;
+          } else if (homerunRule === 'plus3') {
+            if (def.sA === homerunSeat) baseNetA += 3;
+            else if (def.sB === homerunSeat) baseNetA -= 3;
+          }
+        }
+
+        const totalNetA = baseNetA + bonusNetA;
+        scores[def.sA] += totalNetA;
+        scores[def.sB] -= totalNetA;
+
+        pairSummaries.push({
+          def,
+          isCompared,
+          hasAnyTouched,
+          netA: totalNetA
+        });
+      });
+
+      for (let s = 0; s < 4; s++) {
+        if (playerNotes[s].length > 0) {
+          const pName = getPlayerName(session.seats[s]);
+          ledgerDetails.push(`${pName}：${playerNotes[s].join('、')}`);
+        }
+      }
+
+      return {
+        scores,
+        sweepCounts,
+        homerunSeat,
+        pairSummaries,
+        playerNotes,
+        ledgerDetails,
+        allPairsCompared,
+        valid: true
+      };
+    }
+
+    function renderT13() {
+      const t13Engine = session.config.t13Engine || 'matrix';
+      document.getElementById('t13RoundHeader').textContent = getRoundDisplayLabel();
+      document.getElementById('t13MatrixPanel').style.display = t13Engine === 'free' ? 'none' : 'block';
+      document.getElementById('t13FreePanel').style.display = t13Engine === 'free' ? 'block' : 'none';
+
+      if (t13Engine === 'free') {
+        let sum = 0;
+        let freeHtml = '';
+        for (let s = 0; s < 4; s++) {
+          const val = ui.t13FreeScores[s] || 0;
+          sum += val;
+          freeHtml += `
+            <div class="loser-card row-between">
+              <span style="font-weight:800;">${escapeHtml(getPlayerName(session.seats[s]))}</span>
+              <div class="stepper-group">
+                <button class="step-btn" onclick="adjustT13Free(${s}, -1)">−</button>
+                <div class="step-val ${val > 0 ? 'score-pos' : val < 0 ? 'score-neg' : ''}">${val > 0 ? '+' + val : val}</div>
+                <button class="step-btn" onclick="adjustT13Free(${s}, 1)">＋</button>
+              </div>
+            </div>
+          `;
+        }
+        document.getElementById('t13FreeContainer').innerHTML = freeHtml;
+        const badge = document.getElementById('t13FreeSumBadge');
+        badge.textContent = sum === 0 ? '總和: 0 ✅' : `總和: ${sum > 0 ? '+' + sum : sum} ❌`;
+        badge.style.color = sum === 0 ? 'var(--win)' : 'var(--lose)';
+        return;
+      }
+
+      const preview = calculateT13Preview();
+
+      let svgLines = `
+        <defs>
+          <marker id="arrow-unified" markerWidth="7" markerHeight="7" refX="5.5" refY="3.5" orient="auto">
+            <path d="M0,0.8 L6.5,3.5 L0,6.2 z" fill="#38bdf8" />
+          </marker>
+        </defs>
+      `;
+      let labelsHtml = '';
+
+      preview.pairSummaries.forEach(ps => {
+        const { def, isCompared, hasAnyTouched, netA } = ps;
+        if (!hasAnyTouched) {
+          svgLines += `<line x1="${def.x1}" y1="${def.y1}" x2="${def.x2}" y2="${def.y2}" stroke="#334155" stroke-width="1.5" stroke-dasharray="4 4" />`;
+          return;
+        }
+
+        if (!isCompared) {
+          svgLines += `<line x1="${def.x1}" y1="${def.y1}" x2="${def.x2}" y2="${def.y2}" stroke="#475569" stroke-width="1.8" stroke-dasharray="4 3" />`;
+          labelsHtml += `<div class="t13-arrow-text" style="left:${def.lx}; top:${def.ly}; color:#94a3b8;">未比完</div>`;
+          return;
+        }
+
+        if (netA === 0) {
+          svgLines += `<line x1="${def.x1}" y1="${def.y1}" x2="${def.x2}" y2="${def.y2}" stroke="#64748b" stroke-width="2" />`;
+          labelsHtml += `<div class="t13-arrow-text" style="left:${def.lx}; top:${def.ly}; color:#cbd5e1;">平手</div>`;
+          return;
+        }
+
+        const aWins = netA > 0;
+        const startX = aWins ? def.x2 : def.x1;
+        const startY = aWins ? def.y2 : def.y1;
+        const endX = aWins ? def.x1 : def.x2;
+        const endY = aWins ? def.y1 : def.y2;
+        const winName = aWins ? getPlayerName(session.seats[def.sA]) : getPlayerName(session.seats[def.sB]);
+        const absWater = Math.abs(netA);
+
+        svgLines += `<line x1="${startX}" y1="${startY}" x2="${endX}" y2="${endY}" stroke="#38bdf8" stroke-width="2.4" marker-end="url(#arrow-unified)" />`;
+        labelsHtml += `<div class="t13-arrow-text" style="left:${def.lx}; top:${def.ly};">${escapeHtml(winName)}勝${absWater}水</div>`;
+      });
+
+      let seatsHtml = '';
+      for (let s = 0; s < 4; s++) {
+        const pid = session.seats[s];
+        const sc = preview.scores[s];
+        const scStr = sc > 0 ? `+${sc}` : `${sc}`;
+        const pObj = ui.t13Data.players[s];
+        const bonusSum = getSeatTotalBonusWater(s);
+
+        let subTag = '';
+        if (pObj.natural === 'dragon') subTag = '<div class="seat-sub" style="font-size:10px;">🐉 一條龍</div>';
+        else if (pObj.natural === 'small') subTag = '<div class="seat-sub" style="font-size:10px;">✨ 小報到</div>';
+        else if (bonusSum > 0) subTag = `<div class="seat-sub" style="font-size:10px;">⭐ 加碼+${bonusSum}水</div>`;
+
+        const cls = sc > 0 ? 'is-win' : sc < 0 ? 'is-lose' : '';
+        const natCls = (pObj.natural !== 'none' || bonusSum > 0) ? 'is-natural' : '';
+
+        seatsHtml += `
+          <div class="t13-seat-card pos-${s} ${cls} ${natCls}" onclick="openT13PlayerModal(${s})">
+            <div class="seat-player-name" style="font-size:14px;">${escapeHtml(getPlayerName(pid))}</div>
+            ${subTag}
+            <div class="seat-badge" style="font-size:11px;">${scStr} 水</div>
+          </div>
+        `;
+      }
+
+      document.getElementById('t13Arena').innerHTML = `
+        <svg class="t13-svg-layer">${svgLines}</svg>
+        ${labelsHtml}
+        ${seatsHtml}
+      `;
+
+      document.getElementById('t13EventTag').textContent = preview.homerunSeat !== null ? '💥 全壘打觸發' : '';
+      let overviewHtml = '';
+      for (let s = 0; s < 4; s++) {
+        const sc = preview.scores[s];
+        const scClass = sc > 0 ? 'score-pos' : sc < 0 ? 'score-neg' : 'score-zero';
+        const scText = sc > 0 ? `+${sc}` : `${sc}`;
+        const notesText = preview.playerNotes[s].length > 0
+          ? preview.playerNotes[s].map(n => escapeHtml(n)).join(' ・ ')
+          : '—';
+
+        overviewHtml += `
+          <div class="t13-overview-row">
+            <div class="t13-ov-left">
+              <span class="t13-ov-name">${escapeHtml(getPlayerName(session.seats[s]))}</span>
+              <span class="t13-ov-score ${scClass}">${scText} 水</span>
+            </div>
+            <div class="t13-ov-notes">${notesText}</div>
+          </div>
+        `;
+      }
+      document.getElementById('t13OverviewList').innerHTML = overviewHtml;
+    }
+
+    function recordT13Round() {
+      if (isReadOnlySnapshot) {
+        showNotice('唯讀快照模式無法新增紀錄，請先點擊上方「匯入為可編輯牌局」。');
+        return;
+      }
+
+      const t13Engine = session.config.t13Engine || 'matrix';
+      const preview = calculateT13Preview();
+      if (!preview.valid) {
+        showNotice('四家水數總和必須等於 0！！');
+        return;
+      }
+
+      if (t13Engine === 'matrix' && !preview.allPairsCompared) {
+        showNotice('尚有對戰未比水！！');
+        return;
+      }
+
+      const delta = {};
+      const snapshotNames = {};
+      const sweepsByPlayer = {};
+      for (let s = 0; s < 4; s++) {
+        const pid = session.seats[s];
+        delta[pid] = preview.scores[s];
+        snapshotNames[pid] = getPlayerName(pid);
+        if (preview.sweepCounts[s] > 0) {
+          sweepsByPlayer[pid] = preview.sweepCounts[s];
+        }
+      }
+
+      session.ledger.push({
+        id: 'r_' + Date.now(),
+        timestamp: Date.now(),
+        game: '13',
+        subMode: t13Engine,
+        delta: Object.assign({}, delta),
+        originalDelta: Object.assign({}, delta),
+        names: snapshotNames,
+        details: preview.ledgerDetails,
+        meta: {
+          sweepsByPlayer,
+          homerunId: preview.homerunSeat !== null ? session.seats[preview.homerunSeat] : null
+        }
+      });
+
+      resetT13Inputs();
+      saveSession();
+      renderAll();
+      flashButton('submitT13Btn', '🎉 已記錄本局！');
+      checkTargetRoundsReached();
+    }
+
+    function checkTargetRoundsReached() {
+      const target = session.config.targetRounds || 0;
+      if (target > 0 && session.ledger.length === target) {
+        document.getElementById('targetModalHeading').textContent = `已達設定目標 ${target} 局！`;
+        document.getElementById('targetModal').classList.add('open');
+      }
+    }
+
+    // ==================== NON-RETROACTIVE ANALYTICS & TITLES ====================
+    function computeFullAnalytics() {
+      const stats = {};
+      savedPlayers.forEach(p => {
+        stats[p.id] = {
+          id: p.id,
+          name: p.name,
+          totalScore: 0,
+          rounds: 0,
+          wins: 0,
+          maxStreak: 0,
+          streakBreaks: 0,
+          twosLeft: 0,
+          sweeps: 0,
+          bustedCount: 0
+        };
+      });
+
+      let activeStreakHolder = null;
+      let activeStreakLen = 0;
+
+      session.ledger.forEach(round => {
+        const entries = Object.entries(round.delta);
+        if (entries.length === 0) return;
+
+        let maxDelta = 0;
+        let roundWinners = [];
+        entries.forEach(([pid, val]) => {
+          if (!stats[pid]) {
+            stats[pid] = {
+              id: pid,
+              name: getPlayerName(pid, round.names),
+              totalScore: 0,
+              rounds: 0,
+              wins: 0,
+              maxStreak: 0,
+              streakBreaks: 0,
+              twosLeft: 0,
+              sweeps: 0,
+              bustedCount: 0
+            };
+          }
+          stats[pid].totalScore += val;
+          stats[pid].rounds += 1;
+
+          if (val > 0) stats[pid].wins += 1;
+          if (val > maxDelta) {
+            maxDelta = val;
+            roundWinners = [pid];
+          } else if (val === maxDelta && val > 0) {
+            roundWinners.push(pid);
+          }
+        });
+
+        if (roundWinners.length === 1) {
+          const wId = roundWinners[0];
+          if (activeStreakHolder && activeStreakHolder !== wId && activeStreakLen >= 2) {
+            stats[wId].streakBreaks += 1;
+          }
+          if (activeStreakHolder === wId) {
+            activeStreakLen += 1;
+          } else {
+            activeStreakHolder = wId;
+            activeStreakLen = 1;
+          }
+          if (activeStreakLen > stats[wId].maxStreak) {
+            stats[wId].maxStreak = activeStreakLen;
+          }
+        } else {
+          activeStreakHolder = null;
+          activeStreakLen = 0;
+        }
+
+        if (round.meta) {
+          if (round.meta.twosHeld) {
+            Object.entries(round.meta.twosHeld).forEach(([pid, cnt]) => {
+              if (stats[pid]) stats[pid].twosLeft += Number(cnt) || 0;
+            });
+          }
+          if (round.meta.bustedIds) {
+            round.meta.bustedIds.forEach(pid => {
+              if (stats[pid]) stats[pid].bustedCount += 1;
+            });
+          }
+          if (round.meta.sweepsByPlayer) {
+            Object.entries(round.meta.sweepsByPlayer).forEach(([pid, cnt]) => {
+              if (stats[pid]) stats[pid].sweeps += Number(cnt) || 0;
+            });
+          }
+        }
+      });
+
+      const list = Object.values(stats).filter(s => s.rounds > 0 || session.seats.includes(s.id));
+      list.sort((a, b) => b.totalScore - a.totalScore);
+      return list;
+    }
+
+    function computeSettlements(playerStats) {
+      const rate = session.config.rate;
+      const debtors = [];
+      const creditors = [];
+
+      playerStats.forEach(p => {
+        const amt = Math.round(p.totalScore * rate);
+        if (amt < 0) debtors.push({ name: p.name, amount: -amt });
+        else if (amt > 0) creditors.push({ name: p.name, amount: amt });
+      });
+
+      debtors.sort((a, b) => b.amount - a.amount);
+      creditors.sort((a, b) => b.amount - a.amount);
+
+      const transfers = [];
+      let i = 0, j = 0;
+      while (i < debtors.length && j < creditors.length) {
+        const pay = Math.min(debtors[i].amount, creditors[j].amount);
+        if (pay > 0) {
+          transfers.push({
+            from: debtors[i].name,
+            to: creditors[j].name,
+            amount: pay
+          });
+        }
+        debtors[i].amount -= pay;
+        creditors[j].amount -= pay;
+        if (debtors[i].amount === 0) i++;
+        if (creditors[j].amount === 0) j++;
+      }
+      return transfers;
+    }
+
+    function renderStats() {
+      const list = computeFullAnalytics();
+      const { rate, currency } = session.config;
+      document.getElementById('settlementCurrencyBadge').textContent = currency;
+
+      let lbHtml = '';
+      list.forEach(p => {
+        const money = Math.round(p.totalScore * rate);
+        const scClass = p.totalScore > 0 ? 'score-pos' : p.totalScore < 0 ? 'score-neg' : 'score-zero';
+        const scText = p.totalScore > 0 ? `+${p.totalScore}` : `${p.totalScore}`;
+        const moneyText = money > 0 ? `+${money} ${currency}` : `${money} ${currency}`;
+        const prefixIcon = p.totalScore > 0 ? '🎖️' : p.totalScore < 0 ? '🪾' : '';
+
+        lbHtml += `
+          <div class="loser-card row-between" style="margin-bottom:8px;">
+            <div>
+              <div class="lb-name-row">
+                <span class="lb-rank-slot">${prefixIcon}</span>
+                <span>${escapeHtml(p.name)}</span>
+              </div>
+              <div class="muted" style="padding-left:30px;">出賽 ${p.rounds} 局 ・ 勝場 ${p.wins} 局</div>
+            </div>
+            <div style="text-align:right;">
+              <div class="${scClass}" style="font-size:18px;">${scText} 分</div>
+              <div class="muted">${moneyText}</div>
+            </div>
+          </div>
+        `;
+      });
+      document.getElementById('leaderboardList').innerHTML = lbHtml || '<div class="muted">尚無對戰紀錄</div>';
+
+      const transfers = computeSettlements(list);
+      let setHtml = '';
+      if (rate === 0) {
+        setHtml = '<div class="muted">目前設定 1 分 = 0 元，純積分娛樂局</div>';
+      } else if (transfers.length === 0) {
+        setHtml = '<div class="muted">目前各方收支平衡，無需轉帳</div>';
+      } else {
+        transfers.forEach(t => {
+          setHtml += `
+            <div class="stat-box row-between" style="margin-bottom:6px;">
+              <span><strong>${escapeHtml(t.from)}</strong> ➔ <strong>${escapeHtml(t.to)}</strong></span>
+              <span class="score-pos">${t.amount}</span>
+            </div>
+          `;
+        });
+      }
+      document.getElementById('settlementList').innerHTML = setHtml;
+
+      const pickTop = (arr, fn, minVal = 1) => {
+        let best = null;
+        let bestVal = minVal - 1;
+        arr.forEach(item => {
+          const v = fn(item);
+          if (v > bestVal) {
+            bestVal = v;
+            best = item;
+          }
+        });
+        return best ? { player: best, val: bestVal } : null;
+      };
+
+      const charityKing = pickTop(list, p => -p.totalScore, 1);
+      const sniper = pickTop(list, p => p.sweeps, 1);
+      const twoCollector = pickTop(list, p => p.twosLeft, 1);
+      const streakKing = pickTop(list, p => p.maxStreak, 2);
+      const streakBreaker = pickTop(list, p => p.streakBreaks, 1);
+      const bustMagnet = pickTop(list, p => p.bustedCount, 1);
+
+      const titles = [
+        {
+          icon: '💸',
+          title: '慈善賭王',
+          holder: charityKing ? charityKing.player.name : null,
+          desc: charityKing ? `累計贊助 ${charityKing.val} 分` : '無人負分'
+        },
+        {
+          icon: '💣',
+          title: '老二收藏家',
+          holder: twoCollector ? twoCollector.player.name : null,
+          desc: twoCollector ? `累計抱死 ${twoCollector.val} 張老二` : '皆順利脫手'
+        },
+        {
+          icon: '🔫',
+          title: '神準狙擊手',
+          holder: sniper ? sniper.player.name : null,
+          desc: sniper ? `十三支累計打槍 ${sniper.val} 次` : '尚無打槍紀錄'
+        },
+        {
+          icon: '💥',
+          title: '爆牌專業戶',
+          holder: bustMagnet ? bustMagnet.player.name : null,
+          desc: bustMagnet ? `大老二爆牌/全關 ${bustMagnet.val} 次` : '全員安全下莊'
+        },
+        {
+          icon: '🔥',
+          title: '連勝王者',
+          holder: streakKing ? streakKing.player.name : null,
+          desc: streakKing ? `最長連勝 ${streakKing.val} 局` : '需達 2 連勝以上'
+        },
+        {
+          icon: '🧊',
+          title: '連勝終結者',
+          holder: streakBreaker ? streakBreaker.player.name : null,
+          desc: streakBreaker ? `斬斷他人連勝 ${streakBreaker.val} 次` : '尚無斬斷紀錄'
+        }
+      ];
+
+      document.getElementById('titlesGrid').innerHTML = titles.map(t => `
+        <div class="stat-box">
+          <div class="stat-label">${t.icon} ${t.title}</div>
+          <div class="stat-value ${t.holder ? '' : 'is-vacant'}">${t.holder ? escapeHtml(t.holder) : '從缺'}</div>
+          <div class="muted" style="font-size:12px; margin-top:2px;">${t.desc}</div>
+        </div>
+      `).join('');
+    }
+
+    // ==================== LEDGER & STEPPER EDITING ====================
+    function renderLedger() {
+      const count = session.ledger.length;
+      const target = session.config.targetRounds || 0;
+      document.getElementById('roundProgressDisplay').textContent = target > 0 ? `${count} / ${target} 局` : `共 ${count} 局`;
+
+      if (count === 0) {
+        document.getElementById('ledgerList').innerHTML = '<div class="card muted" style="text-align:center;">目前尚無任何對戰紀錄</div>';
+        return;
+      }
+
+      let html = '';
+      for (let i = count - 1; i >= 0; i--) {
+        const r = session.ledger[i];
+        const gameLabel = r.game === 'big2' ? '🀄 大老二' : '🃏 十三支';
+        const timeStr = new Date(r.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+
+        const chips = Object.entries(r.delta).map(([pid, val]) => {
+          const cls = val > 0 ? 'score-pos' : val < 0 ? 'score-neg' : 'score-zero';
+          return `<span>${escapeHtml(getPlayerName(pid, r.names))}: <strong class="${cls}">${val > 0 ? '+' + val : val}</strong></span>`;
+        }).join(' ・ ');
+
+        const detailsHtml = (Array.isArray(r.details) && r.details.length > 0)
+          ? `<div class="ledger-detail-box">${r.details.map(d => `• ${escapeHtml(d)}`).join('<br/>')}</div>`
+          : '';
+
+        html += `
+          <div class="card" style="padding:12px;">
+            <div class="row-between" style="margin-bottom:6px;">
+              <span style="font-weight:800; color:var(--primary);">#${i + 1} ${gameLabel} <span class="muted">(${timeStr})</span></span>
+              ${!isReadOnlySnapshot ? `<button class="pill-btn" onclick="openEditRound('${r.id}')">✏️ 修改</button>` : ''}
+            </div>
+            <div style="font-size:14px; line-height:1.6;">${chips}</div>
+            ${detailsHtml}
+          </div>
+        `;
+      }
+      document.getElementById('ledgerList').innerHTML = html;
+    }
+
+    function openEditRound(roundId) {
+      if (isReadOnlySnapshot) return;
+      const idx = session.ledger.findIndex(r => r.id === roundId);
+      if (idx === -1) return;
+      editingRoundId = roundId;
+      const r = session.ledger[idx];
+      document.getElementById('editModalTitle').textContent = `修改第 #${idx + 1} 局得分`;
+
+      editDraftScores = Object.assign({}, r.delta);
+      renderEditModalRows();
+      document.getElementById('editModal').classList.add('open');
+    }
+
+    function adjustEditDraft(pid, delta) {
+      editDraftScores[pid] = (Number(editDraftScores[pid]) || 0) + delta;
+      renderEditModalRows();
+    }
+
+    function renderEditModalRows() {
+      const r = session.ledger.find(x => x.id === editingRoundId);
+      if (!r) return;
+      const origMap = r.originalDelta || r.delta;
+
+      let inputsHtml = '';
+      let sum = 0;
+      Object.keys(editDraftScores).forEach(pid => {
+        const curVal = Number(editDraftScores[pid]) || 0;
+        const origVal = Number(origMap[pid]) || 0;
+        const origStr = origVal > 0 ? `+${origVal}` : `${origVal}`;
+        const curStr = curVal > 0 ? `+${curVal}` : `${curVal}`;
+        const curCls = curVal > 0 ? 'score-pos' : curVal < 0 ? 'score-neg' : '';
+        sum += curVal;
+
+        inputsHtml += `
+          <div class="loser-card row-between" style="margin-bottom:8px;">
+            <div>
+              <span style="font-weight:800; font-size:15px;">${escapeHtml(getPlayerName(pid, r.names))}</span>
+              <span class="muted" style="margin-left:6px;">原 ${origStr}</span>
+            </div>
+            <div class="stepper-group">
+              <button class="step-btn" onclick="adjustEditDraft('${pid}', -1)">−</button>
+              <div class="step-val ${curCls}">${curStr}</div>
+              <button class="step-btn" onclick="adjustEditDraft('${pid}', 1)">＋</button>
+            </div>
+          </div>
+        `;
+      });
+      document.getElementById('editModalInputs').innerHTML = inputsHtml;
+
+      const el = document.getElementById('editModalSum');
+      el.textContent = sum === 0 ? '總和檢核：0 分 ✅' : `總和檢核：${sum > 0 ? '+' + sum : sum} 分 ❌`;
+      el.style.color = sum === 0 ? 'var(--win)' : 'var(--lose)';
+    }
+
+    function saveEditingRound() {
+      let sum = 0;
+      Object.values(editDraftScores).forEach(v => { sum += Number(v) || 0; });
+      if (sum !== 0) {
+        showNotice('四家分數總和必須等於 0 才能儲存！！');
+        return;
+      }
+
+      const r = session.ledger.find(x => x.id === editingRoundId);
+      if (r) {
+        if (!r.originalDelta) {
+          r.originalDelta = Object.assign({}, r.delta);
+        }
+        r.delta = Object.assign({}, editDraftScores);
+        const existingDetails = Array.isArray(r.details)
+          ? r.details.filter(d => d !== '✏️ 已手動修改得分')
+          : [];
+        existingDetails.push('✏️ 已手動修改得分');
+        r.details = existingDetails;
+      }
+      saveSession();
+      closeModal('editModal');
+      renderAll();
+    }
+
+    function deleteEditingRound() {
+      showConfirm('確定要永久刪除此局紀錄嗎？', () => {
+        session.ledger = session.ledger.filter(x => x.id !== editingRoundId);
+        saveSession();
+        closeModal('editModal');
+        renderAll();
+      });
+    }
+
+    // ==================== SEAT, GAME RULES & PERSISTENT PLAYER POOL ====================
+    function renderOptionCards(containerId, options, configKey, currentVal) {
+      const el = document.getElementById(containerId);
+      if (!el) return;
+      el.innerHTML = options.map(opt => {
+        const isActive = opt.val === currentVal;
+        return `
+          <div class="option-card ${isActive ? 'active' : ''}" onclick="selectConfigOption('${configKey}', '${opt.val}')">
+            <div class="option-card-title">
+              <span>${escapeHtml(opt.title)}</span>
+              <span>${isActive ? '●' : '○'}</span>
+            </div>
+            <div class="option-card-desc">${escapeHtml(opt.desc)}</div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderSetup() {
+      const isCW = session.config.direction === 'cw';
+      const dirBtn = document.getElementById('setupDirBtn');
+      dirBtn.textContent = isCW ? '出牌方向：順時針 ↻' : '出牌方向：逆時針 ↺';
+
+      const posClasses = ['seat-top', 'seat-right', 'seat-bottom', 'seat-left'];
+      let tableHtml = '';
+
+      for (let s = 0; s < 4; s++) {
+        const pid = session.seats[s];
+        tableHtml += `
+          <div class="seat-box ${posClasses[s]}" onclick="openSeatPicker(${s})">
+            <div class="seat-sub">${SEAT_LABELS[s]}</div>
+            <div class="setup-seat-name">${escapeHtml(getPlayerName(pid))}</div>
+          </div>
+        `;
+      }
+      tableHtml += `
+        <div class="table-center">
+          <div class="round-circle" style="border-style:dashed; border-color:var(--primary);">
+            <div style="font-size:22px; color:var(--primary);">${isCW ? '↻' : '↺'}</div>
+            <div style="font-size:11px; font-weight:700;">${isCW ? '順時針' : '逆時針'}</div>
+          </div>
+        </div>
+      `;
+      document.getElementById('setupTableGrid').innerHTML = tableHtml;
+
+      let poolHtml = '';
+      savedPlayers.forEach(p => {
+        const inSeat = session.seats.includes(p.id);
+        poolHtml += `
+          <div class="player-chip">
+            <span>${inSeat ? '🪑 ' : ''}${escapeHtml(p.name)}</span>
+            ${!isReadOnlySnapshot
+              ? `<button onclick="removePlayer('${p.id}')" title="從名單刪除" style="background:none; border:none; color:var(--lose); font-weight:900; font-size:15px; cursor:pointer; padding:0 2px;">✕</button>`
+              : ''}
+          </div>
+        `;
+      });
+      document.getElementById('playerPoolList').innerHTML = poolHtml;
+
+      // Big Two Settings Section
+      const enB2 = !!session.config.enableBig2;
+      const b2Eng = session.config.b2Engine || 'tier';
+      const twoRule = session.config.b2TierTwoRule || 'pre_mult';
+      const chkB2 = document.getElementById('chkEnableBig2');
+      chkB2.classList.toggle('checked', enB2);
+      chkB2.textContent = enB2 ? '✓' : '';
+      document.getElementById('statusEnableBig2').textContent = enB2 ? '已啟用' : '未啟用';
+      document.getElementById('statusEnableBig2').style.color = enB2 ? 'var(--win)' : 'var(--text-muted)';
+      document.getElementById('cfgBodyBig2').style.display = enB2 ? 'block' : 'none';
+
+      ['tier', 'count', 'free'].forEach(m => {
+        document.getElementById('cfgB2Mode-' + m).classList.toggle('active', b2Eng === m);
+      });
+      document.getElementById('cfgB2TierParams').style.display = b2Eng === 'tier' ? 'block' : 'none';
+      renderOptionCards('b2TierTwoCards', B2_TWO_RULE_OPTIONS, 'b2TierTwoRule', twoRule);
+      document.getElementById('cfgB2TierAddBox').style.display = (b2Eng === 'tier' && twoRule === 'post_add') ? 'block' : 'none';
+      document.getElementById('cfgB2CountParams').style.display = b2Eng === 'count' ? 'block' : 'none';
+      document.getElementById('cfgB2FreeNote').style.display = b2Eng === 'free' ? 'block' : 'none';
+
+      // Thirteen Cards Settings Section
+      const en13 = !!session.config.enable13;
+      const t13Eng = session.config.t13Engine || 'matrix';
+      const chk13 = document.getElementById('chkEnable13');
+      chk13.classList.toggle('checked', en13);
+      chk13.textContent = en13 ? '✓' : '';
+      document.getElementById('statusEnable13').textContent = en13 ? '已啟用' : '未啟用';
+      document.getElementById('statusEnable13').style.color = en13 ? 'var(--win)' : 'var(--text-muted)';
+      document.getElementById('cfgBody13').style.display = en13 ? 'block' : 'none';
+
+      document.getElementById('cfgT13Mode-matrix').classList.toggle('active', t13Eng === 'matrix');
+      document.getElementById('cfgT13Mode-free').classList.toggle('active', t13Eng === 'free');
+      document.getElementById('cfgT13MatrixParams').style.display = t13Eng === 'matrix' ? 'flex' : 'none';
+      renderOptionCards('t13HomeRunCards', T13_HOMERUN_OPTIONS, 't13HomeRun', session.config.t13HomeRun || 'double');
+      renderOptionCards('t13DragonCards', T13_DRAGON_OPTIONS, 't13DragonVsSmall', session.config.t13DragonVsSmall || 'full');
+      document.getElementById('cfgT13FreeNote').style.display = t13Eng === 'free' ? 'block' : 'none';
+    }
+
+    function openSeatPicker(seatIdx) {
+      if (isReadOnlySnapshot) return;
+      document.getElementById('seatModalTitle').textContent = `指派「${SEAT_LABELS[seatIdx]}」玩家`;
+      let html = '';
+      savedPlayers.forEach(p => {
+        const curSeatOfPlayer = session.seats.indexOf(p.id);
+        const statusText = curSeatOfPlayer === seatIdx
+          ? '目前在此位'
+          : curSeatOfPlayer !== -1
+            ? `與「${SEAT_LABELS[curSeatOfPlayer]}」互換`
+            : '上場入座';
+
+        html += `
+          <button class="btn ${curSeatOfPlayer === seatIdx ? 'btn-primary' : ''}" style="justify-content:space-between;" onclick="assignSeat(${seatIdx}, '${p.id}')">
+            <span>${escapeHtml(p.name)}</span>
+            <span class="muted">${statusText}</span>
+          </button>
+        `;
+      });
+      document.getElementById('seatModalOptions').innerHTML = html;
+      document.getElementById('seatModal').classList.add('open');
+    }
+
+    function assignSeat(targetSeatIdx, playerId) {
+      const existingSeatIdx = session.seats.indexOf(playerId);
+      if (existingSeatIdx !== -1 && existingSeatIdx !== targetSeatIdx) {
+        const temp = session.seats[targetSeatIdx];
+        session.seats[targetSeatIdx] = playerId;
+        session.seats[existingSeatIdx] = temp;
+      } else {
+        session.seats[targetSeatIdx] = playerId;
+      }
+      saveSession();
+      closeModal('seatModal');
+      renderAll();
+    }
+
+    function addPlayer() {
+      if (isReadOnlySnapshot) return;
+      const inp = document.getElementById('newPlayerName');
+      const name = inp.value.trim();
+      if (!name) return;
+      savedPlayers.push({
+        id: 'p_' + Date.now(),
+        name
+      });
+      inp.value = '';
+      savePlayerPool();
+      renderAll();
+    }
+
+    function removePlayer(pid) {
+      if (isReadOnlySnapshot) return;
+      if (savedPlayers.length <= 4) {
+        showNotice('牌桌至少需要 4 位玩家，請先新增其他牌咖後再刪除此位！');
+        return;
+      }
+      const target = savedPlayers.find(p => p.id === pid);
+      if (!target) return;
+      showConfirm(`確定要從牌咖名單中刪除「${target.name}」嗎？`, () => {
+        savedPlayers = savedPlayers.filter(p => p.id !== pid);
+        ensureValidSeats();
+        savePlayerPool();
+        saveSession();
+        renderAll();
+      });
+    }
+
+    function resetSessionData() {
+      showConfirm('確定要清空目前所有戰績與局數，開啟全新牌局嗎？（牌咖名單將會保留）', () => {
+        session.ledger = [];
+        resetBig2Inputs();
+        resetT13Inputs();
+        saveSession();
+        renderAll();
+        showNotice('已開啟全新牌局！');
+      });
+    }
+
+    // ==================== SHARING & SNAPSHOT ====================
+    function copyTextReport() {
+      const list = computeFullAnalytics();
+      const transfers = computeSettlements(list);
+      const { title, rate, currency } = session.config;
+
+      let lines = [
+        `🃏 【${title}】戰報（共 ${session.ledger.length} 局）`,
+        `--------------------`
+      ];
+
+      list.forEach(p => {
+        const prefix = p.totalScore > 0 ? '🎖️ ' : p.totalScore < 0 ? '🪾 ' : '';
+        const sc = p.totalScore > 0 ? `+${p.totalScore}` : `${p.totalScore}`;
+        const money = Math.round(p.totalScore * rate);
+        const mStr = rate > 0 ? ` (${money > 0 ? '+' + money : money} ${currency})` : '';
+        lines.push(`${prefix}${p.name}：${sc} 分${mStr}`);
+      });
+
+      if (transfers.length > 0) {
+        lines.push(`--------------------`);
+        lines.push(`💰 總結算參考（${currency}）：`);
+        transfers.forEach(t => {
+          lines.push(`• ${t.from} ➔ ${t.to}：${t.amount}`);
+        });
+      }
+
+      copyToClipboard(lines.join('\n'), '✅ 已複製文字戰報！');
+    }
+
+    function copySnapshotLink() {
+      const compactState = {
+        config: session.config,
+        players: savedPlayers,
+        seats: session.seats,
+        ledger: session.ledger.slice(-30)
+      };
+      const jsonStr = JSON.stringify(compactState);
+      const encoded = btoa(unescape(encodeURIComponent(jsonStr)));
+      const baseUrl = window.location.href.split('#')[0];
+      const snapUrl = `${baseUrl}#snap=${encoded}`;
+
+      copyToClipboard(snapUrl, '🔗 已複製唯讀網址！部署至 GitHub Pages 後牌友點擊即可觀看即時排行。');
+    }
+
+    function copyToClipboard(text, msg) {
+      const fb = document.getElementById('shareFeedback');
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => {
+          fb.textContent = msg;
+        }).catch(() => {
+          fallbackCopy(text, msg);
+        });
+      } else {
+        fallbackCopy(text, msg);
+      }
+    }
+
+    function fallbackCopy(text, msg) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+      document.getElementById('shareFeedback').textContent = msg;
+    }
+
+    // ==================== HELPERS ====================
+    function closeModal(id) {
+      document.getElementById(id).classList.remove('open');
+    }
+
+    function closeModalOnBackdrop(e, id) {
+      if (e.target.id === id) closeModal(id);
+    }
+
+    function flashButton(btnId, tempText) {
+      const btn = document.getElementById(btnId);
+      const orig = btn.textContent;
+      btn.textContent = tempText;
+      setTimeout(() => { btn.textContent = orig; }, 1100);
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function renderAll() {
+      syncActiveGameAvailability();
+      renderBig2();
+      renderT13();
+      renderStats();
+      renderLedger();
+      renderSetup();
+    }
+
+    init();
+  </script>
+</body>
+</html>
