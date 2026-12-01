@@ -1609,7 +1609,7 @@
   <!-- Modal: Startup Lobby -->
   <div class="modal-backdrop" id="lobbyModal">
     <div class="modal-box" style="max-width:360px; padding:22px 18px;">
-      <div class="lobby-title">🃏 開打了</div>
+      <div class="lobby-title">🃏 開桌！</div>
       <button class="lobby-btn" onclick="lobbyStartOffline()">📱 開新牌桌(單機版)</button>
       <button class="lobby-btn primary" onclick="lobbyStartCloud()">☁️ 開新牌桌(雲端版)</button>
       <button class="lobby-btn" onclick="toggleLobbyJoinBox()">👀 輸入桌號觀戰</button>
@@ -1646,8 +1646,8 @@
   <div class="modal-backdrop" id="pinModal" onclick="closeModalOnBackdrop(event, 'pinModal')">
     <div class="notice-box">
       <div class="notice-msg" id="pinModalTitle" style="margin-bottom:8px;">設定 4 碼計分密碼</div>
-      <div class="muted" id="pinModalDesc" style="margin-bottom:12px;">換手機或交棒記分時，輸入密碼即可接管計分面板</div>
-      <input type="tel" inputmode="numeric" pattern="[0-9]*" maxlength="4" id="pinInputField" class="pin-input" placeholder="0000" />
+      <div class="muted" id="pinModalDesc" style="margin-bottom:12px;">密碼用於接管此牌桌計分</div>
+      <input type="tel" inputmode="numeric" pattern="[0-9]*" maxlength="4" id="pinInputField" class="pin-input" placeholder="----" />
       <div style="display:flex; gap:8px;">
         <button class="btn" style="flex:1;" onclick="closeModal('pinModal')">取消</button>
         <button class="btn btn-primary" style="flex:1;" id="pinConfirmBtn" onclick="submitPinModal()">確認</button>
@@ -1719,7 +1719,7 @@
     <div class="modal-box" style="text-align:center;">
       <div style="font-size:36px; margin-bottom:6px;">🎉</div>
       <div style="font-size:18px; font-weight:900; margin-bottom:6px;" id="targetModalHeading">已達設定目標局數！</div>
-      <div class="muted" style="margin-bottom:16px;">要立即前往查看總排行與結清算錢，還是繼續加賽？</div>
+      <div class="muted" style="margin-bottom:16px;">立刻結算還是繼續玩？</div>
       <div style="display:flex; gap:8px;">
         <button class="btn" style="flex:1;" onclick="closeModal('targetModal')">➕ 繼續加賽</button>
         <button class="btn btn-win" style="flex:1;" onclick="closeModal('targetModal'); goToSettlement();">🏆 前往結算</button>
@@ -1843,7 +1843,7 @@
         if (!this.isReady || !auth || !auth.currentUser) throw new Error('雲端服務尚未連線');
         const roomSnap = await get(ref(db, `rooms/${roomId}`));
         if (!roomSnap.exists()) {
-          throw new Error('找不到此桌號，請確認桌號是否正確');
+          throw new Error('找不到這張牌桌');
         }
         const data = roomSnap.val();
         if (data && data.closed) {
@@ -1853,7 +1853,7 @@
         try {
           await set(ref(db, `roomAuth/${roomId}/${auth.currentUser.uid}`), pinHash);
         } catch (err) {
-          throw new Error('計分密碼錯誤！！');
+          throw new Error('牌桌管理密碼錯誤');
         }
         return pinHash;
       },
@@ -2344,7 +2344,7 @@
           renderAll();
           if (!isSelfClosing) {
             switchTab('stats');
-            showNotice(`🏁 ${closedRoomId} 桌計分員已散場收桌\n最終戰績已暫留於畫面，仍可截圖留存！`);
+            showNotice(`🏁 ${closedRoomId} 桌已散場\n戰績可截圖留存`);
           }
           return;
         }
@@ -2420,10 +2420,10 @@
       inp.value = '';
       if (mode === 'create_fresh' || mode === 'create_convert') {
         document.getElementById('pinModalTitle').textContent = '設定 4 碼計分密碼';
-        document.getElementById('pinModalDesc').textContent = '換手機或交棒記分時，輸入密碼即可接管計分面板';
+        document.getElementById('pinModalDesc').textContent = '密碼用於接管此牌桌計分';
       } else {
-        document.getElementById('pinModalTitle').textContent = `輸入 ${cloudState.roomId} 桌計分密碼`;
-        document.getElementById('pinModalDesc').textContent = '驗證通過後即可取得計分與修改權限';
+        document.getElementById('pinModalTitle').textContent = `輸入 ${cloudState.roomId} 桌管理密碼`;
+        document.getElementById('pinModalDesc').textContent = '驗證後取得計分與設定權限';
       }
       document.getElementById('pinModal').classList.add('open');
       setTimeout(() => inp.focus(), 100);
@@ -2474,7 +2474,7 @@
           connectToCloudRoom(newRoomId);
           closeModal('pinModal');
           renderAll();
-          showNotice(`已開桌：${newRoomId} 桌\n報出 4 碼桌號或點上方桌號分享觀戰連結！`);
+          showNotice(`牌桌號：${newRoomId} \n報桌號或點標題列桌號分享`);
         } else {
           const pinHash = await window.cloudBridge.verifyPin(cloudState.roomId, rawPin);
           cloudState.pinHash = pinHash;
@@ -2510,9 +2510,7 @@
     function leaveCloudRoom() {
       const currentId = cloudState.roomId;
       const wasViewerOnly = isCloudViewerOnly();
-      const confirmMsg = wasViewerOnly
-        ? `確定要離開 ${currentId} 桌嗎？\n離開後將清空觀戰戰績並切回單機計分。`
-        : `確定要離開 ${currentId} 桌嗎？\n雲端牌桌會繼續保留，本機將切回單機計分。`;
+      const confirmMsg = `確定離開 ${currentId} 桌嗎？`;
       showConfirm(confirmMsg, () => {
         disconnectLocalCloudState();
         if (wasViewerOnly) {
@@ -2530,7 +2528,7 @@
     function closeCloudRoom() {
       if (!isCloudScorer()) return;
       const currentId = cloudState.roomId;
-      showConfirm(`確定要散場收桌（${currentId} 桌）嗎？\n所有觀戰牌友將即時收到散場通知，並各自保留最終戰績。`, async () => {
+      showConfirm('確定收桌散場嗎？', async () => {
         isSelfClosing = true;
         try {
           await window.cloudBridge.pushRoomState(cloudState.roomId, cloudState.pinHash, buildCloudPayload(), true);
@@ -2582,7 +2580,7 @@
         const isScorer = isCloudScorer();
         const baseUrl = window.location.href.split('?')[0].split('#')[0];
         const shareUrl = `${baseUrl}?room=${cloudState.roomId}`;
-        titleEl.textContent = `☁️ ${cloudState.roomId}桌`;
+        titleEl.textContent = '☁️ 牌桌管理';
         body.innerHTML = `
           <div style="display:flex; flex-direction:column; gap:10px;">
             <div class="stat-box row-between">
@@ -2593,10 +2591,10 @@
               <span class="pill-btn ${isScorer ? 'win-active' : 'warn-active'}">${isScorer ? '計分員' : '唯讀'}</span>
             </div>
             <div class="muted" style="word-break:break-all; background:var(--bg); padding:8px 10px; border-radius:8px; border:1px solid var(--border);">${shareUrl}</div>
-            <button class="btn btn-primary btn-block" onclick="copyRoomShareUrl(); closeModal('cloudRoomModal');">🔗 分享觀戰連結</button>
-            ${!isScorer ? `<button class="btn btn-warn btn-block" onclick="closeModal('cloudRoomModal'); openPinModal('unlock');">🔑 接管計分面板</button>` : ''}
+            <button class="btn btn-primary btn-block" onclick="copyRoomShareUrl(); closeModal('cloudRoomModal');">🔗 觀戰連結</button>
+            ${!isScorer ? `<button class="btn btn-warn btn-block" onclick="closeModal('cloudRoomModal'); openPinModal('unlock');">🔑 接管牌桌</button>` : ''}
             <button class="btn btn-block" onclick="leaveCloudRoom()">🚪 離開牌桌</button>
-            ${isScorer ? `<button class="btn btn-danger btn-block" onclick="closeCloudRoom()">💣 散場收桌</button>` : ''}
+            ${isScorer ? `<button class="btn btn-danger btn-block" onclick="closeCloudRoom()">💣 打完收桌</button>` : ''}
           </div>
         `;
       }
@@ -2686,7 +2684,7 @@
 
     async function toggleWakeLock() {
       if (!('wakeLock' in navigator)) {
-        showNotice('您的瀏覽器不支援網頁螢幕恆亮功能，請至手機設定延長自動鎖定時間。');
+        showNotice('此瀏覽器不支援螢幕恆亮');
         return;
       }
       if (wakeLockDesired && wakeLockSentinel) {
@@ -2701,9 +2699,9 @@
           wakeLockDesired = false;
           updateWakeLockUI(false);
           if (window.location.protocol === 'file:') {
-            showNotice('直接開啟本機 .html 檔案無法啟用螢幕恆亮，部署至 GitHub Pages 網址開啟即可使用！');
+            showNotice('直接開啟本機檔案無法啟用螢幕恆亮');
           } else {
-            showNotice('無法啟用螢幕恆亮（請確認手機未開啟低耗電省電模式）。');
+            showNotice('無法啟用螢幕恆亮\n請確認未開低耗電省電模式');
           }
         }
       }
@@ -2787,7 +2785,7 @@
 
     function checkScorerWritable() {
       if (isCloudViewerOnly()) {
-        showNotice('目前為唯讀觀戰模式，請先輸入 4 碼密碼接管計分面板！！');
+        showNotice('唯讀模式僅供查看規則');
         return false;
       }
       return true;
@@ -4661,7 +4659,7 @@
     function removePlayer(pid) {
       if (!checkScorerWritable()) return;
       if (savedPlayers.length <= 4) {
-        showNotice('牌桌至少需要 4 位玩家，請先新增其他牌咖後再刪除此位！');
+        showNotice('牌咖名單不得少於4位');
         return;
       }
       const target = savedPlayers.find(p => p.id === pid);
@@ -4677,13 +4675,13 @@
 
     function resetSessionData() {
       if (!checkScorerWritable()) return;
-      showConfirm('確定要清空目前所有戰績與局數，開啟全新牌局嗎？（牌咖名單將會保留）', () => {
+      showConfirm('確定開啟全新牌桌嗎？', () => {
         session.ledger = [];
         resetBig2Inputs();
         resetT13Inputs();
         saveSession();
         renderAll();
-        showNotice('已開啟全新牌局！');
+        showNotice('已開啟全新牌桌！');
       });
     }
 
