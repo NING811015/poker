@@ -865,26 +865,60 @@
     }
 
     /* Thirteen Cards Modal Sections */
-    .bonus-grid {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 6px;
-      margin-bottom: 12px;
+    .bonus-rows {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      padding: 0 5px;
+      margin: 6px 0 12px 0;
+    }
+
+    .bonus-lane-row {
+      display: flex;
+      align-items: stretch;
+      gap: 5px;
+    }
+
+    .bonus-lane-label {
+      width: 54px;
+      flex-shrink: 0;
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--text-muted);
+      background: var(--surface-2);
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 6px 4px;
+    }
+
+    .bonus-lane-btns {
+      flex: 1;
+      display: flex;
+      gap: 5px;
+      min-width: 0;
     }
 
     .bonus-toggle {
-      min-height: 40px;
-      padding: 4px 8px;
+      flex: 1;
+      min-width: 0;
+      min-height: 46px;
+      padding: 5px 4px;
       border-radius: 10px;
       border: 1px solid var(--border);
       background: var(--bg);
       color: var(--text-muted);
       font-size: 12px;
       font-weight: 700;
+      line-height: 1.25;
       cursor: pointer;
       display: flex;
+      flex-direction: column;
       align-items: center;
-      justify-content: space-between;
+      justify-content: center;
+      gap: 2px;
+      text-align: center;
     }
 
     .bonus-toggle.active {
@@ -1336,8 +1370,7 @@
         </div>
 
         <div class="action-row" id="b2ActionRow">
-          <button class="btn btn-win" style="flex:2;" id="submitBig2Btn" onclick="recordBig2Round()">✅ 確認記錄本局</button>
-          <button class="btn btn-warn" style="flex:1;" onclick="goToSettlement()">🏁 結清算錢</button>
+          <button class="btn btn-win btn-block" id="submitBig2Btn" onclick="recordBig2Round()">✅ 確認記錄本局</button>
         </div>
       </div>
 
@@ -1377,8 +1410,7 @@
         </div>
 
         <div class="action-row" id="t13ActionRow">
-          <button class="btn btn-win" style="flex:2;" id="submitT13Btn" onclick="recordT13Round()">✅ 確認記錄本局</button>
-          <button class="btn btn-warn" style="flex:1;" onclick="goToSettlement()">🏁 結清算錢</button>
+          <button class="btn btn-win btn-block" id="submitT13Btn" onclick="recordT13Round()">✅ 確認記錄本局</button>
         </div>
       </div>
     </section>
@@ -1412,14 +1444,17 @@
         <div class="grid-2" id="titlesGrid"></div>
       </div>
 
-      <!-- Share Screenshot & Cloud Room Link -->
+      <!-- Share Screenshot -->
       <div class="card">
         <div class="card-title"><span>📤 戰報分享</span></div>
-        <div style="display:flex; flex-direction:column; gap:8px;">
-          <button class="btn btn-primary btn-block" onclick="generateReportScreenshot()">📸 戰報截圖</button>
-          <button class="btn btn-block" id="statsShareRoomBtn" style="display:none;" onclick="copyRoomShareUrl()">🔗 分享觀戰連結</button>
-        </div>
+        <button class="btn btn-primary btn-block" onclick="generateReportScreenshot()">📸 戰報截圖</button>
         <div id="shareFeedback" class="muted" style="margin-top:8px; text-align:center;"></div>
+      </div>
+
+      <!-- Danger Zone -->
+      <div class="card" id="statsResetCard">
+        <div class="card-title"><span style="color:var(--lose);">⚠️ 戰績歸零重置</span></div>
+        <button class="btn btn-danger btn-block" onclick="resetSessionData()">🗑️ 清空戰績開啟新局</button>
       </div>
     </section>
 
@@ -1442,7 +1477,7 @@
       <!-- 1. Visual 4-Seat Table Setup -->
       <div class="card">
         <div class="card-title">
-          <span>🪑 四方牌桌入座與出牌方向</span>
+          <span>🪑 牌咖入座</span>
           <button class="pill-btn active" id="setupDirBtn" onclick="toggleDirection()">順時針 ↻</button>
         </div>
         <div class="muted" style="margin-bottom:8px;">點擊座位指派或互換玩家</div>
@@ -1577,12 +1612,6 @@
           </div>
         </div>
       </div>
-
-      <!-- 6. Danger Zone -->
-      <div class="card">
-        <div class="card-title"><span style="color:var(--lose);">⚠️ 牌局戰績管理</span></div>
-        <button class="btn btn-danger btn-block" onclick="resetSessionData()">🗑️ 清空戰績開啟新局</button>
-      </div>
     </section>
   </main>
 
@@ -1657,7 +1686,7 @@
 
   <!-- Modal: Cloud Room Status & Controls -->
   <div class="modal-backdrop" id="cloudRoomModal" onclick="closeModalOnBackdrop(event, 'cloudRoomModal')">
-    <div class="modal-box">
+    <div class="modal-box" style="max-width:290px;">
       <div class="card-title">
         <span id="cloudModalTitle">☁️ 同步狀態</span>
         <button class="pill-btn" onclick="closeModal('cloudRoomModal')">✕</button>
@@ -1673,7 +1702,6 @@
         <span>📸 戰報截圖</span>
         <button class="pill-btn" onclick="closeModal('screenshotModal')">✕</button>
       </div>
-      <div class="muted" style="margin-bottom:8px;">長按圖片可儲存或複製傳送</div>
       <img id="screenshotPreviewImg" style="width:100%; border-radius:12px; border:1px solid var(--border); display:block;" alt="戰報截圖" />
       <div class="action-row">
         <button class="btn btn-primary" style="flex:1;" id="shareImgBtn" onclick="shareGeneratedScreenshot()">📤 傳送圖片</button>
@@ -1704,8 +1732,8 @@
       <div class="muted" style="margin-bottom:5px;">1. 免比報到</div>
       <div class="grid-3" style="margin-bottom:12px;" id="t13NaturalGroup"></div>
 
-      <div class="muted" style="margin-bottom:5px;">2. 個人特殊牌型加碼</div>
-      <div class="bonus-grid" id="t13BonusGrid"></div>
+      <div class="muted" style="margin-bottom:4px;">2. 特殊牌型加碼</div>
+      <div class="bonus-rows" id="t13BonusGrid"></div>
 
       <div class="muted" style="margin-bottom:4px;">3. 基礎三道比牌</div>
       <div id="t13MatrixGrid"></div>
@@ -1968,12 +1996,12 @@
     ];
 
     const SPECIAL_HANDS = [
-      { key: 'front3',   label: '頭道衝三',   water: 2, lane: 0, tier: 1 },
-      { key: 'midFull',  label: '中道葫蘆',   water: 1, lane: 1, tier: 2 },
-      { key: 'backQuad', label: '尾道鐵支',   water: 3, lane: 2, tier: 3 },
-      { key: 'midQuad',  label: '中道鐵支',   water: 7, lane: 1, tier: 3 },
-      { key: 'backSF',   label: '尾道同花順', water: 4, lane: 2, tier: 4 },
-      { key: 'midSF',    label: '中道同花順', water: 9, lane: 1, tier: 4 }
+      { key: 'front3',   label: '頭道衝三',   shortLabel: '衝三',   water: 2, lane: 0, tier: 1 },
+      { key: 'midFull',  label: '中道葫蘆',   shortLabel: '葫蘆',   water: 1, lane: 1, tier: 2 },
+      { key: 'midQuad',  label: '中道鐵支',   shortLabel: '鐵支',   water: 7, lane: 1, tier: 3 },
+      { key: 'midSF',    label: '中道同花順', shortLabel: '同花順', water: 9, lane: 1, tier: 4 },
+      { key: 'backQuad', label: '尾道鐵支',   shortLabel: '鐵支',   water: 3, lane: 2, tier: 3 },
+      { key: 'backSF',   label: '尾道同花順', shortLabel: '同花順', water: 4, lane: 2, tier: 4 }
     ];
 
     const LANE_NAMES = ['頭道', '中道', '尾道'];
@@ -2543,10 +2571,22 @@
       });
     }
 
-    function copyRoomShareUrl() {
+    async function shareRoomUrl() {
       if (!cloudState.roomId) return;
       const baseUrl = window.location.href.split('?')[0].split('#')[0];
       const shareUrl = `${baseUrl}?room=${cloudState.roomId}`;
+      if (navigator.share) {
+        try {
+          await navigator.share({
+            title: `${session.config.title} (${cloudState.roomId}桌)`,
+            text: `點擊加入「${session.config.title}」觀戰（桌號：${cloudState.roomId}）`,
+            url: shareUrl
+          });
+          return;
+        } catch (err) {
+          if (err && err.name === 'AbortError') return;
+        }
+      }
       copyToClipboard(shareUrl, '🔗 已複製觀戰連結');
     }
 
@@ -2578,8 +2618,6 @@
         `;
       } else {
         const isScorer = isCloudScorer();
-        const baseUrl = window.location.href.split('?')[0].split('#')[0];
-        const shareUrl = `${baseUrl}?room=${cloudState.roomId}`;
         titleEl.textContent = '☁️ 牌桌管理';
         body.innerHTML = `
           <div style="display:flex; flex-direction:column; gap:10px;">
@@ -2590,8 +2628,7 @@
               </div>
               <span class="pill-btn ${isScorer ? 'win-active' : 'warn-active'}">${isScorer ? '計分員' : '唯讀'}</span>
             </div>
-            <div class="muted" style="word-break:break-all; background:var(--bg); padding:8px 10px; border-radius:8px; border:1px solid var(--border);">${shareUrl}</div>
-            <button class="btn btn-primary btn-block" onclick="copyRoomShareUrl(); closeModal('cloudRoomModal');">🔗 觀戰連結</button>
+            <button class="btn btn-primary btn-block" onclick="shareRoomUrl(); closeModal('cloudRoomModal');">🔗分享戰況</button>
             ${!isScorer ? `<button class="btn btn-warn btn-block" onclick="closeModal('cloudRoomModal'); openPinModal('unlock');">🔑 接管牌桌</button>` : ''}
             <button class="btn btn-block" onclick="leaveCloudRoom()">🚪 離開牌桌</button>
             ${isScorer ? `<button class="btn btn-danger btn-block" onclick="closeCloudRoom()">💣 打完收桌</button>` : ''}
@@ -2604,13 +2641,11 @@
     function renderCloudUI() {
       const headerBtn = document.getElementById('cloudHeaderBtn');
       const viewerScoreCard = document.getElementById('viewerScoreLockCard');
-      const statsShareRoomBtn = document.getElementById('statsShareRoomBtn');
 
       if (!cloudState.roomId) {
         headerBtn.textContent = '單機計分';
         headerBtn.className = 'pill-btn';
         viewerScoreCard.style.display = 'none';
-        statsShareRoomBtn.style.display = 'none';
       } else {
         const isScorer = isCloudScorer();
         headerBtn.textContent = isScorer
@@ -2618,13 +2653,16 @@
           : `${cloudState.roomId}桌(唯讀)`;
         headerBtn.className = `pill-btn ${isScorer ? 'win-active' : 'warn-active'}`;
         viewerScoreCard.style.display = isScorer ? 'none' : 'block';
-        statsShareRoomBtn.style.display = 'flex';
       }
 
       const viewerLocked = isCloudViewerOnly();
       const navScoreBtn = document.getElementById('nav-score');
       if (navScoreBtn) {
         navScoreBtn.style.display = viewerLocked ? 'none' : 'flex';
+      }
+      const statsResetCard = document.getElementById('statsResetCard');
+      if (statsResetCard) {
+        statsResetCard.style.display = viewerLocked ? 'none' : 'block';
       }
       if (viewerLocked && ui.activeTab === 'score') {
         ui.activeTab = 'stats';
@@ -3482,13 +3520,22 @@
                 onclick="setFocusNatural('${o.val}')">${o.label}</button>
       `).join('');
 
-      document.getElementById('t13BonusGrid').innerHTML = SPECIAL_HANDS.map(h => {
-        const active = !!pFocus.bonuses[h.key];
+      document.getElementById('t13BonusGrid').innerHTML = LANE_NAMES.map((laneName, laneIdx) => {
+        const laneHands = SPECIAL_HANDS.filter(h => h.lane === laneIdx);
+        const btnsHtml = laneHands.map(h => {
+          const active = !!pFocus.bonuses[h.key];
+          return `
+            <button class="bonus-toggle ${active ? 'active' : ''}" onclick="toggleFocusBonus('${h.key}')">
+              <span>${active ? '✅ ' : ''}${h.shortLabel}</span>
+              <span>+${h.water}水</span>
+            </button>
+          `;
+        }).join('');
         return `
-          <button class="bonus-toggle ${active ? 'active' : ''}" onclick="toggleFocusBonus('${h.key}')">
-            <span>${active ? '✅ ' : ''}${h.label}</span>
-            <span>+${h.water}水</span>
-          </button>
+          <div class="bonus-lane-row">
+            <div class="bonus-lane-label">${laneName}</div>
+            <div class="bonus-lane-btns">${btnsHtml}</div>
+          </div>
         `;
       }).join('');
 
