@@ -87,7 +87,7 @@
         appleLink.href = icon192;
       }
 
-      const cleanUrl = window.location.href.split('#')[0];
+      const cleanUrl = window.location.href.split('#')[0].split('?')[0];
       const manifest = {
         name: '撲克戰績｜大老二・十三支',
         short_name: '撲克戰績',
@@ -148,7 +148,7 @@
       user-select: none;
     }
 
-    /* Header */
+    /* Header (Left Title / Center Sync Pill / Right Sun Icon) */
     .app-header {
       position: sticky;
       top: 0;
@@ -156,7 +156,7 @@
       background: rgba(11, 17, 32, 0.94);
       backdrop-filter: blur(10px);
       border-bottom: 1px solid var(--border);
-      padding: calc(10px + env(safe-area-inset-top)) 14px 10px 14px;
+      padding: calc(10px + env(safe-area-inset-top)) 12px 10px 12px;
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -168,16 +168,12 @@
       font-weight: 800;
       display: flex;
       align-items: center;
-      gap: 6px;
+      gap: 5px;
+      min-width: 0;
+      flex: 0 1 auto;
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
-    }
-
-    .header-actions {
-      display: flex;
-      gap: 6px;
-      flex-shrink: 0;
     }
 
     .pill-btn {
@@ -195,6 +191,7 @@
       justify-content: center;
       gap: 4px;
       white-space: nowrap;
+      flex-shrink: 0;
     }
 
     .pill-btn.active {
@@ -209,17 +206,36 @@
       color: #fde68a;
     }
 
-    /* Read-only banner */
-    .readonly-banner {
-      background: var(--warn-bg);
-      border-bottom: 1px solid var(--warn);
-      color: #fde68a;
-      padding: 10px 14px;
-      font-size: 13px;
-      display: flex;
+    .pill-btn.win-active {
+      border-color: var(--win);
+      background: var(--win-bg);
+      color: #6ee7b7;
+    }
+
+    .sun-btn {
+      width: 36px;
+      height: 36px;
+      padding: 0;
+      border-radius: 50%;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      font-size: 17px;
+      cursor: pointer;
+      display: inline-flex;
       align-items: center;
-      justify-content: space-between;
-      gap: 10px;
+      justify-content: center;
+      flex-shrink: 0;
+      opacity: 0.45;
+      filter: grayscale(0.75);
+      transition: all 0.15s ease;
+    }
+
+    .sun-btn.active {
+      opacity: 1;
+      filter: none;
+      border-color: var(--warn);
+      background: var(--warn-bg);
+      box-shadow: 0 0 10px rgba(245, 158, 11, 0.35);
     }
 
     /* Container */
@@ -307,7 +323,8 @@
     }
 
     input[type="text"],
-    input[type="number"] {
+    input[type="number"],
+    input[type="tel"] {
       min-height: 44px;
       background: var(--bg);
       border: 1px solid var(--border);
@@ -1079,7 +1096,7 @@
       position: fixed;
       inset: 0;
       z-index: 100;
-      background: rgba(0, 0, 0, 0.78);
+      background: rgba(0, 0, 0, 0.82);
       display: none;
       align-items: center;
       justify-content: center;
@@ -1098,10 +1115,9 @@
       max-width: 440px;
       max-height: 90vh;
       overflow-y: auto;
-      padding: 15px;
+      padding: 16px;
     }
 
-    /* Clean Title-less Notice Modal */
     .notice-box {
       background: var(--surface);
       border: 1px solid var(--border);
@@ -1120,6 +1136,64 @@
       margin-bottom: 18px;
       line-height: 1.5;
       white-space: pre-line;
+    }
+
+    .pin-input {
+      text-align: center;
+      font-size: 24px !important;
+      font-weight: 900;
+      letter-spacing: 8px;
+      min-height: 52px !important;
+      margin-bottom: 14px;
+    }
+
+    .lobby-title {
+      font-size: 24px;
+      font-weight: 900;
+      text-align: center;
+      margin: 4px 0 18px 0;
+      color: var(--text);
+      letter-spacing: 1px;
+    }
+
+    .lobby-btn {
+      width: 100%;
+      min-height: 56px;
+      border-radius: 14px;
+      border: 1.5px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 16px;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      margin-bottom: 10px;
+      transition: transform 0.06s ease;
+    }
+
+    .lobby-btn:active {
+      transform: scale(0.98);
+    }
+
+    .lobby-btn.primary {
+      background: var(--primary-dark);
+      border-color: var(--primary);
+      color: #fff;
+    }
+
+    .lobby-continue-btn {
+      width: 100%;
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      font-size: 13px;
+      font-weight: 700;
+      padding: 10px 4px 2px 4px;
+      cursor: pointer;
+      text-decoration: underline;
     }
 
     .grid-2 {
@@ -1175,23 +1249,27 @@
 </head>
 <body>
 
-  <!-- Header -->
+  <!-- Header: Left Title / Center Status Pill / Right Sun Icon -->
   <header class="app-header">
     <div class="app-title" id="headerTitle">🃏 撲克戰績</div>
-    <div class="header-actions">
-      <button class="pill-btn" id="wakeLockBtn" onclick="toggleWakeLock()">☀️ 螢幕恆亮: 關</button>
-    </div>
+    <button class="pill-btn" id="cloudHeaderBtn" onclick="openCloudRoomModal()">單機計分</button>
+    <button class="sun-btn" id="wakeLockBtn" onclick="toggleWakeLock()" title="螢幕恆亮" aria-label="螢幕恆亮">☀️</button>
   </header>
-
-  <!-- Read-Only Snapshot Banner -->
-  <div class="readonly-banner" id="readonlyBanner" style="display:none;">
-    <span>👀 目前為唯讀戰報快照模式</span>
-    <button class="pill-btn active" onclick="importSnapshotToLocal()">匯入為可編輯牌局</button>
-  </div>
 
   <main class="container">
     <!-- ==================== TAB 1: 計分面板 ==================== -->
     <section id="tab-score" class="tab-panel active">
+      <!-- Viewer Read-Only Lock Notice on Score Tab -->
+      <div class="card" id="viewerScoreLockCard" style="display:none; border-color:var(--warn); background:var(--warn-bg);">
+        <div class="row-between">
+          <div>
+            <div style="font-weight:800; color:#fde68a;">👀 即時觀戰中</div>
+            <div class="muted" style="color:#fef3c7; margin-top:2px;">戰績將隨計分員操作自動更新</div>
+          </div>
+          <button class="pill-btn warn-active" onclick="openPinModal('unlock')">🔑 接管計分面板</button>
+        </div>
+      </div>
+
       <!-- Empty State when no game is checked in Setup -->
       <div id="noGameEnabledPanel" style="display:none;">
         <div class="card" style="text-align:center; padding:28px 16px;">
@@ -1239,7 +1317,7 @@
           </div>
         </div>
 
-        <div class="action-row">
+        <div class="action-row" id="b2ActionRow">
           <button class="btn btn-win" style="flex:2;" id="submitBig2Btn" onclick="recordBig2Round()">✅ 確認記錄本局</button>
           <button class="btn btn-warn" style="flex:1;" onclick="goToSettlement()">🏁 結清算錢</button>
         </div>
@@ -1280,7 +1358,7 @@
           </div>
         </div>
 
-        <div class="action-row">
+        <div class="action-row" id="t13ActionRow">
           <button class="btn btn-win" style="flex:2;" id="submitT13Btn" onclick="recordT13Round()">✅ 確認記錄本局</button>
           <button class="btn btn-warn" style="flex:1;" onclick="goToSettlement()">🏁 結清算錢</button>
         </div>
@@ -1316,12 +1394,12 @@
         <div class="grid-2" id="titlesGrid"></div>
       </div>
 
-      <!-- Share & Snapshot -->
+      <!-- Share Screenshot & Cloud Room Link -->
       <div class="card">
         <div class="card-title"><span>📤 戰報分享</span></div>
         <div style="display:flex; flex-direction:column; gap:8px;">
-          <button class="btn btn-primary btn-block" onclick="copyTextReport()">📋 複製文字戰報</button>
-          <button class="btn btn-block" onclick="copySnapshotLink()">🔗 複製唯讀網址</button>
+          <button class="btn btn-primary btn-block" onclick="generateReportScreenshot()">📸 戰報截圖</button>
+          <button class="btn btn-block" id="statsShareRoomBtn" style="display:none;" onclick="copyRoomShareUrl()">🔗 分享觀戰連結</button>
         </div>
         <div id="shareFeedback" class="muted" style="margin-top:8px; text-align:center;"></div>
       </div>
@@ -1443,7 +1521,7 @@
           </div>
 
           <div id="cfgB2FreeNote" class="muted" style="display:none; margin-top:6px;">
-            * 每局由莊家手動加減四家分數，系統自動檢核總和為 0
+            * 每局由計分員手動加減四家分數，系統自動檢核總和為 0
           </div>
         </div>
       </div>
@@ -1477,7 +1555,7 @@
           </div>
 
           <div id="cfgT13FreeNote" class="muted" style="display:none; margin-top:6px;">
-            * 每局由莊家手動加減四家水數，系統自動檢核總和為 0
+            * 每局由計分員手動加減四家水數，系統自動檢核總和為 0
           </div>
         </div>
       </div>
@@ -1510,6 +1588,23 @@
     </button>
   </nav>
 
+  <!-- Modal: Startup Lobby -->
+  <div class="modal-backdrop" id="lobbyModal">
+    <div class="modal-box" style="max-width:360px; padding:22px 18px;">
+      <div class="lobby-title">🃏 開打了</div>
+      <button class="lobby-btn" onclick="lobbyStartOffline()">📱 開新牌桌(單機版)</button>
+      <button class="lobby-btn primary" onclick="lobbyStartCloud()">☁️ 開新牌桌(雲端版)</button>
+      <button class="lobby-btn" onclick="toggleLobbyJoinBox()">👀 輸入桌號觀戰</button>
+      <div id="lobbyJoinBox" style="display:none; margin-top:4px; margin-bottom:8px;">
+        <div style="display:flex; gap:8px;">
+          <input type="tel" inputmode="numeric" maxlength="4" id="lobbyRoomInput" placeholder="輸入 4 碼桌號" />
+          <button class="btn btn-primary" style="flex-shrink:0;" onclick="submitLobbyJoin()">觀戰</button>
+        </div>
+      </div>
+      <button class="lobby-continue-btn" id="lobbyContinueBtn" style="display:none;" onclick="closeModal('lobbyModal')">📂 繼續上次單機牌局</button>
+    </div>
+  </div>
+
   <!-- Custom Title-less Notice Modal -->
   <div class="modal-backdrop" id="noticeModal" onclick="closeModalOnBackdrop(event, 'noticeModal')">
     <div class="notice-box">
@@ -1525,6 +1620,46 @@
       <div style="display:flex; gap:8px;">
         <button class="btn" style="flex:1;" onclick="closeModal('confirmModal')">取消</button>
         <button class="btn btn-primary" style="flex:1;" id="confirmModalOkBtn">確定</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: 4-Digit Scorer PIN Setup / Unlock -->
+  <div class="modal-backdrop" id="pinModal" onclick="closeModalOnBackdrop(event, 'pinModal')">
+    <div class="notice-box">
+      <div class="notice-msg" id="pinModalTitle" style="margin-bottom:8px;">設定 4 碼計分密碼</div>
+      <div class="muted" id="pinModalDesc" style="margin-bottom:12px;">換手機或交棒記分時，輸入密碼即可接管計分面板</div>
+      <input type="tel" inputmode="numeric" pattern="[0-9]*" maxlength="4" id="pinInputField" class="pin-input" placeholder="0000" />
+      <div style="display:flex; gap:8px;">
+        <button class="btn" style="flex:1;" onclick="closeModal('pinModal')">取消</button>
+        <button class="btn btn-primary" style="flex:1;" id="pinConfirmBtn" onclick="submitPinModal()">確認</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Cloud Room Status & Controls -->
+  <div class="modal-backdrop" id="cloudRoomModal" onclick="closeModalOnBackdrop(event, 'cloudRoomModal')">
+    <div class="modal-box">
+      <div class="card-title">
+        <span id="cloudModalTitle">☁️ 同步狀態</span>
+        <button class="pill-btn" onclick="closeModal('cloudRoomModal')">✕</button>
+      </div>
+      <div id="cloudModalBody"></div>
+    </div>
+  </div>
+
+  <!-- Modal: Screenshot Preview & Share -->
+  <div class="modal-backdrop" id="screenshotModal" onclick="closeModalOnBackdrop(event, 'screenshotModal')">
+    <div class="modal-box">
+      <div class="card-title">
+        <span>📸 戰報截圖</span>
+        <button class="pill-btn" onclick="closeModal('screenshotModal')">✕</button>
+      </div>
+      <div class="muted" style="margin-bottom:8px;">長按圖片可儲存或複製傳送</div>
+      <img id="screenshotPreviewImg" style="width:100%; border-radius:12px; border:1px solid var(--border); display:block;" alt="戰報截圖" />
+      <div class="action-row">
+        <button class="btn btn-primary" style="flex:1;" id="shareImgBtn" onclick="shareGeneratedScreenshot()">📤 傳送圖片</button>
+        <button class="btn" style="flex:1;" onclick="downloadGeneratedScreenshot()">⬇️ 儲存圖片</button>
       </div>
     </div>
   </div>
@@ -1574,7 +1709,7 @@
     </div>
   </div>
 
-  <!-- Modal: Edit Historical Round (Stepper Buttons Only, Shows Original Score) -->
+  <!-- Modal: Edit Historical Round -->
   <div class="modal-backdrop" id="editModal" onclick="closeModalOnBackdrop(event, 'editModal')">
     <div class="modal-box">
       <div class="card-title">
@@ -1591,9 +1726,159 @@
     </div>
   </div>
 
+  <!-- Firebase Realtime Database + Anonymous Auth Module -->
+  <script type="module">
+    import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
+    import { getAuth, signInAnonymously } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
+    import { getDatabase, ref, set, get, onValue, off } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js';
+
+    // =========================================================================
+    // 【請在此貼上你的 Firebase 專案設定】
+    // 取得方式：Firebase Console -> 專案設定 -> 您的應用程式 -> 網頁 (</>) -> firebaseConfig
+    // 若未填寫（保留 "YOUR_API_KEY"），網頁會自動以「單機計分」正常運作！
+    // =========================================================================
+    const FIREBASE_CONFIG = {
+      apiKey: "YOUR_API_KEY",
+      authDomain: "YOUR_PROJECT_ID.firebaseapp.com",
+      databaseURL: "https://YOUR_PROJECT_ID-default-rtdb.asia-southeast1.firebasedatabase.app",
+      projectId: "YOUR_PROJECT_ID",
+      storageBucket: "YOUR_PROJECT_ID.appspot.com",
+      messagingSenderId: "YOUR_SENDER_ID",
+      appId: "YOUR_APP_ID"
+    };
+
+    const isConfigured = Boolean(FIREBASE_CONFIG.apiKey && FIREBASE_CONFIG.apiKey !== "YOUR_API_KEY");
+    let db = null;
+    let auth = null;
+    let currentRoomRef = null;
+
+    async function sha256Hex(text) {
+      const msgUint8 = new TextEncoder().encode(text);
+      const hashBuffer = await crypto.subtle.digest('SHA-256', msgUint8);
+      const hashArray = Array.from(new Uint8Array(hashBuffer));
+      return hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
+    }
+
+    async function initFirebaseBridge() {
+      if (!isConfigured) {
+        window.cloudBridge.isConfigured = false;
+        window.cloudBridge.isReady = false;
+        window.cloudBridge.onBridgeReady();
+        return;
+      }
+      try {
+        const app = initializeApp(FIREBASE_CONFIG);
+        auth = getAuth(app);
+        db = getDatabase(app);
+        await signInAnonymously(auth);
+        window.cloudBridge.isConfigured = true;
+        window.cloudBridge.isReady = true;
+        window.cloudBridge.onBridgeReady();
+      } catch (err) {
+        console.error('Firebase init error:', err);
+        window.cloudBridge.isConfigured = true;
+        window.cloudBridge.isReady = false;
+        window.cloudBridge.lastError = err.message || '連線失敗';
+        window.cloudBridge.onBridgeReady();
+      }
+    }
+
+    window.cloudBridge = {
+      isConfigured,
+      isReady: false,
+      lastError: '',
+      onBridgeReady() {
+        if (typeof window.handleCloudBridgeReady === 'function') {
+          window.handleCloudBridgeReady();
+        }
+      },
+      async createRoom(roomId, pin, payload) {
+        if (!this.isReady || !auth || !auth.currentUser) throw new Error('雲端服務尚未連線');
+        const uid = auth.currentUser.uid;
+        const roomSnap = await get(ref(db, `rooms/${roomId}`));
+        if (roomSnap.exists()) {
+          throw new Error('ROOM_EXISTS');
+        }
+        const pinHash = await sha256Hex(`${roomId}:${pin}`);
+        try {
+          await set(ref(db, `roomSecrets/${roomId}`), pinHash);
+        } catch (err) {
+          throw new Error('ROOM_EXISTS');
+        }
+        await set(ref(db, `roomAuth/${roomId}/${uid}`), pinHash);
+        await set(ref(db, `rooms/${roomId}`), Object.assign({}, payload, {
+          closed: false,
+          updatedAt: Date.now()
+        }));
+        return pinHash;
+      },
+      async authorizeUid(roomId, pinHash) {
+        if (!this.isReady || !auth || !auth.currentUser) return false;
+        try {
+          await set(ref(db, `roomAuth/${roomId}/${auth.currentUser.uid}`), pinHash);
+          return true;
+        } catch (err) {
+          return false;
+        }
+      },
+      async verifyPin(roomId, pin) {
+        if (!this.isReady || !auth || !auth.currentUser) throw new Error('雲端服務尚未連線');
+        const roomSnap = await get(ref(db, `rooms/${roomId}`));
+        if (!roomSnap.exists()) {
+          throw new Error('找不到此桌號，請確認桌號是否正確');
+        }
+        const data = roomSnap.val();
+        if (data && data.closed) {
+          throw new Error('此牌桌已散場收桌，無法接管');
+        }
+        const pinHash = await sha256Hex(`${roomId}:${pin}`);
+        try {
+          await set(ref(db, `roomAuth/${roomId}/${auth.currentUser.uid}`), pinHash);
+        } catch (err) {
+          throw new Error('計分密碼錯誤！！');
+        }
+        return pinHash;
+      },
+      async pushRoomState(roomId, pinHash, payload, isClosed = false) {
+        if (!this.isReady || !roomId || !pinHash || !auth || !auth.currentUser) return;
+        const dataToWrite = Object.assign({}, payload, {
+          closed: Boolean(isClosed),
+          updatedAt: Date.now()
+        });
+        try {
+          await set(ref(db, `rooms/${roomId}`), dataToWrite);
+        } catch (err) {
+          // Re-authorize uid automatically if browser refreshed IndexedDB token
+          const reAuthOk = await this.authorizeUid(roomId, pinHash);
+          if (!reAuthOk) throw err;
+          await set(ref(db, `rooms/${roomId}`), dataToWrite);
+        }
+      },
+      subscribeRoom(roomId, onUpdate, onError) {
+        this.unsubscribeRoom();
+        if (!this.isReady || !roomId) return;
+        currentRoomRef = ref(db, `rooms/${roomId}`);
+        onValue(currentRoomRef, snapshot => {
+          onUpdate(snapshot.exists() ? snapshot.val() : null);
+        }, err => {
+          if (onError) onError(err);
+        });
+      },
+      unsubscribeRoom() {
+        if (currentRoomRef) {
+          off(currentRoomRef);
+          currentRoomRef = null;
+        }
+      }
+    };
+
+    initFirebaseBridge();
+  </script>
+
   <script>
     const SESSION_KEY = 'poker_active_session_v8';
     const PLAYERS_KEY = 'poker_saved_players_v8';
+    const CLOUD_AUTH_KEY = 'poker_cloud_auth_v2';
     const SEAT_LABELS = ['上方座位', '右方座位', '下方座位', '左方座位'];
 
     const B2_ENGINE_LABELS = {
@@ -1656,14 +1941,13 @@
       }
     ];
 
-    // 6 Pairwise connections with SVG % coordinates and staggered label positions
     const PAIR_LINES = [
-      { idx: 0, sA: 0, sB: 3, x1: '36%', y1: '21%', x2: '24%', y2: '37%', lx: '25%', ly: '26%' }, // Top - Left
-      { idx: 1, sA: 0, sB: 1, x1: '64%', y1: '21%', x2: '76%', y2: '37%', lx: '75%', ly: '26%' }, // Top - Right
-      { idx: 2, sA: 1, sB: 2, x1: '76%', y1: '63%', x2: '64%', y2: '79%', lx: '75%', ly: '74%' }, // Right - Bottom
-      { idx: 3, sA: 2, sB: 3, x1: '36%', y1: '79%', x2: '24%', y2: '63%', lx: '25%', ly: '74%' }, // Bottom - Left
-      { idx: 4, sA: 0, sB: 2, x1: '50%', y1: '27%', x2: '50%', y2: '73%', lx: '50%', ly: '38%' }, // Top - Bottom
-      { idx: 5, sA: 3, sB: 1, x1: '29%', y1: '50%', x2: '71%', y2: '50%', lx: '65%', ly: '50%' }  // Left - Right
+      { idx: 0, sA: 0, sB: 3, x1: '36%', y1: '21%', x2: '24%', y2: '37%', lx: '25%', ly: '26%' },
+      { idx: 1, sA: 0, sB: 1, x1: '64%', y1: '21%', x2: '76%', y2: '37%', lx: '75%', ly: '26%' },
+      { idx: 2, sA: 1, sB: 2, x1: '76%', y1: '63%', x2: '64%', y2: '79%', lx: '75%', ly: '74%' },
+      { idx: 3, sA: 2, sB: 3, x1: '36%', y1: '79%', x2: '24%', y2: '63%', lx: '25%', ly: '74%' },
+      { idx: 4, sA: 0, sB: 2, x1: '50%', y1: '27%', x2: '50%', y2: '73%', lx: '50%', ly: '38%' },
+      { idx: 5, sA: 3, sB: 1, x1: '29%', y1: '50%', x2: '71%', y2: '50%', lx: '65%', ly: '50%' }
     ];
 
     const SPECIAL_HANDS = [
@@ -1677,12 +1961,22 @@
 
     const LANE_NAMES = ['頭道', '中道', '尾道'];
 
-    let isReadOnlySnapshot = false;
     let wakeLockSentinel = null;
     let wakeLockDesired = false;
     let editingRoundId = null;
     let editDraftScores = {};
     let t13FocusSeat = 0;
+    let latestScreenshotDataUrl = '';
+    let latestScreenshotBlob = null;
+    let pinModalMode = 'create_fresh'; // 'create_fresh' | 'create_convert' | 'unlock'
+    let isSelfClosing = false;
+
+    // Cloud Room State
+    let cloudState = {
+      roomId: null,
+      pinHash: null,
+      syncStatus: 'offline' // 'offline' | 'connecting' | 'synced' | 'error'
+    };
 
     // Single vs Double tap state for Big Two table
     let tapTimer = null;
@@ -1704,15 +1998,15 @@
         targetRounds: 0,
         rate: 10,
         currency: 'TWD',
-        direction: 'cw', // 'cw' (0->1->2->3) or 'ccw' (0->3->2->1)
+        direction: 'cw',
         enableBig2: false,
         enable13: false,
-        b2Engine: 'tier', // 'tier' | 'count' | 'free'
-        b2TierTwoRule: 'pre_mult', // 'pre_mult' | 'post_mult' | 'post_add'
+        b2Engine: 'tier',
+        b2TierTwoRule: 'pre_mult',
         b2TierAddVal: 3,
-        t13Engine: 'matrix', // 'matrix' | 'free'
-        t13HomeRun: 'double', // 'double' | 'plus3' | 'none'
-        t13DragonVsSmall: 'full', // 'full' (13) | 'diff' (10)
+        t13Engine: 'matrix',
+        t13HomeRun: 'double',
+        t13DragonVsSmall: 'full',
         b2Base: 1,
         b2T1: 8,
         b2M1: 2,
@@ -1735,17 +2029,16 @@
       const players = {};
       for (let s = 0; s < 4; s++) {
         players[s] = {
-          natural: 'none', // 'none' | 'small' | 'dragon'
+          natural: 'none',
           bonuses: {}
         };
       }
       const pairs = PAIR_LINES.map(() => ({
-        lanes: ['unset', 'unset', 'unset'] // 'unset' | 'winA' | 'winB' | 'tie'
+        lanes: ['unset', 'unset', 'unset']
       }));
       return { players, pairs };
     }
 
-    // Ephemeral UI Input State
     let ui = {
       activeTab: 'score',
       activeGame: 'big2',
@@ -1756,6 +2049,14 @@
       t13Data: createFreshT13State(),
       t13FreeScores: { 0: 0, 1: 0, 2: 0, 3: 0 }
     };
+
+    function isCloudViewerOnly() {
+      return Boolean(cloudState.roomId && !cloudState.pinHash);
+    }
+
+    function isCloudScorer() {
+      return Boolean(cloudState.roomId && cloudState.pinHash);
+    }
 
     // ==================== CUSTOM NOTICE & CONFIRM DIALOGS ====================
     function showNotice(msg) {
@@ -1773,7 +2074,65 @@
       document.getElementById('confirmModal').classList.add('open');
     }
 
-    // ==================== INITIALIZATION ====================
+    // ==================== STARTUP LOBBY ====================
+    function openLobbyModal() {
+      document.getElementById('lobbyJoinBox').style.display = 'none';
+      document.getElementById('lobbyRoomInput').value = '';
+      const hasLocalLedger = Array.isArray(session.ledger) && session.ledger.length > 0;
+      const contBtn = document.getElementById('lobbyContinueBtn');
+      contBtn.style.display = hasLocalLedger ? 'block' : 'none';
+      if (hasLocalLedger) {
+        contBtn.textContent = `📂 繼續上次單機牌局（共 ${session.ledger.length} 局）`;
+      }
+      document.getElementById('lobbyModal').classList.add('open');
+    }
+
+    function lobbyStartOffline() {
+      session.ledger = [];
+      resetBig2Inputs();
+      resetT13Inputs();
+      saveSession(true);
+      closeModal('lobbyModal');
+      renderAll();
+    }
+
+    function lobbyStartCloud() {
+      if (!window.cloudBridge || !window.cloudBridge.isConfigured) {
+        showNotice('尚未在 index.html 填入 Firebase 連線設定，請先完成建置步驟或改用單機版！');
+        return;
+      }
+      if (!window.cloudBridge.isReady) {
+        showNotice('雲端服務連線中，請稍候再試或檢查網路狀態。');
+        return;
+      }
+      closeModal('lobbyModal');
+      openPinModal('create_fresh');
+    }
+
+    function toggleLobbyJoinBox() {
+      const box = document.getElementById('lobbyJoinBox');
+      const isHidden = box.style.display === 'none';
+      box.style.display = isHidden ? 'block' : 'none';
+      if (isHidden) {
+        setTimeout(() => document.getElementById('lobbyRoomInput').focus(), 80);
+      }
+    }
+
+    function submitLobbyJoin() {
+      if (!window.cloudBridge || !window.cloudBridge.isConfigured) {
+        showNotice('尚未在 index.html 填入 Firebase 連線設定，無法連線觀戰！');
+        return;
+      }
+      const code = (document.getElementById('lobbyRoomInput').value || '').trim().toUpperCase();
+      if (!/^[A-Z0-9]{4,6}$/.test(code)) {
+        showNotice('請輸入 4 碼桌號！！');
+        return;
+      }
+      closeModal('lobbyModal');
+      joinRoomAsViewer(code);
+    }
+
+    // ==================== INITIALIZATION & CLOUD SYNC ====================
     function init() {
       const savedPoolRaw = localStorage.getItem(PLAYERS_KEY) || localStorage.getItem('poker_saved_players_v7');
       if (savedPoolRaw) {
@@ -1786,47 +2145,412 @@
         } catch (e) {}
       }
 
-      const hash = window.location.hash || '';
-      if (hash.startsWith('#snap=')) {
+      const savedSessionRaw = localStorage.getItem(SESSION_KEY);
+      if (savedSessionRaw) {
         try {
-          const encoded = hash.slice(6);
-          const jsonStr = decodeURIComponent(escape(atob(encoded)));
-          const snapData = JSON.parse(jsonStr);
-          if (snapData && snapData.config && snapData.ledger) {
+          const parsed = JSON.parse(savedSessionRaw);
+          if (parsed && parsed.config && parsed.seats) {
             session = {
-              config: Object.assign({}, session.config, snapData.config),
-              seats: snapData.seats || ['p1', 'p2', 'p3', 'p4'],
-              ledger: snapData.ledger
+              config: Object.assign({}, session.config, parsed.config),
+              seats: parsed.seats,
+              ledger: parsed.ledger || []
             };
-            if (Array.isArray(snapData.players)) {
-              savedPlayers = snapData.players;
-            }
-            isReadOnlySnapshot = true;
-            document.getElementById('readonlyBanner').style.display = 'flex';
           }
-        } catch (e) {
-          console.error('Snapshot parse failed:', e);
+        } catch (e) {}
+      }
+
+      const urlParams = new URLSearchParams(window.location.search);
+      const urlRoom = (urlParams.get('room') || '').trim().toUpperCase();
+      let savedAuth = {};
+      try {
+        savedAuth = JSON.parse(localStorage.getItem(CLOUD_AUTH_KEY) || '{}');
+      } catch (e) {}
+
+      let shouldShowLobby = false;
+
+      if (urlRoom) {
+        cloudState.roomId = urlRoom;
+        if (savedAuth.roomId === urlRoom && savedAuth.pinHash) {
+          cloudState.pinHash = savedAuth.pinHash;
         }
+        cloudState.syncStatus = 'connecting';
+        if (!cloudState.pinHash) {
+          ui.activeTab = 'stats';
+        }
+      } else if (savedAuth.roomId) {
+        cloudState.roomId = savedAuth.roomId;
+        cloudState.pinHash = savedAuth.pinHash || null;
+        cloudState.syncStatus = 'connecting';
       } else {
-        const savedSessionRaw = localStorage.getItem(SESSION_KEY);
-        if (savedSessionRaw) {
-          try {
-            const parsed = JSON.parse(savedSessionRaw);
-            if (parsed && parsed.config && parsed.seats) {
-              session = {
-                config: Object.assign({}, session.config, parsed.config),
-                seats: parsed.seats,
-                ledger: parsed.ledger || []
-              };
-            }
-          } catch (e) {}
-        }
+        shouldShowLobby = true;
       }
 
       ensureValidSeats();
       syncActiveGameAvailability();
       syncConfigInputs();
-      renderAll();
+      if (ui.activeTab !== 'score') {
+        switchTab(ui.activeTab);
+      } else {
+        renderAll();
+      }
+
+      if (shouldShowLobby) {
+        openLobbyModal();
+      }
+
+      if (window.cloudBridge && (window.cloudBridge.isReady || !window.cloudBridge.isConfigured)) {
+        window.handleCloudBridgeReady();
+      }
+    }
+
+    window.handleCloudBridgeReady = async function() {
+      if (!window.cloudBridge) return;
+      if (!window.cloudBridge.isConfigured) {
+        if (cloudState.roomId) {
+          disconnectLocalCloudState();
+          showNotice('尚未填入 Firebase 連線設定，已切換回單機計分模式。');
+        }
+        renderCloudUI();
+        return;
+      }
+      if (cloudState.roomId && window.cloudBridge.isReady) {
+        if (cloudState.pinHash) {
+          const ok = await window.cloudBridge.authorizeUid(cloudState.roomId, cloudState.pinHash);
+          if (!ok) {
+            cloudState.pinHash = null;
+            saveCloudAuth();
+          }
+        }
+        connectToCloudRoom(cloudState.roomId);
+      }
+      renderCloudUI();
+    };
+
+    function disconnectLocalCloudState() {
+      if (window.cloudBridge) window.cloudBridge.unsubscribeRoom();
+      cloudState.roomId = null;
+      cloudState.pinHash = null;
+      cloudState.syncStatus = 'offline';
+      saveCloudAuth();
+      window.history.replaceState(null, '', window.location.pathname);
+    }
+
+    function joinRoomAsViewer(code) {
+      cloudState.roomId = code;
+      cloudState.pinHash = null;
+      saveCloudAuth();
+      window.history.replaceState(null, '', `${window.location.pathname}?room=${code}`);
+      connectToCloudRoom(code);
+      switchTab('stats');
+    }
+
+    function connectToCloudRoom(roomId) {
+      cloudState.roomId = roomId;
+      cloudState.syncStatus = 'connecting';
+      renderCloudUI();
+
+      if (!window.cloudBridge || !window.cloudBridge.isReady) return;
+
+      window.cloudBridge.subscribeRoom(roomId, data => {
+        if (!data) {
+          disconnectLocalCloudState();
+          renderAll();
+          showNotice(`找不到 ${roomId} 桌，請確認桌號是否正確。`);
+          return;
+        }
+
+        // Apply incoming cloud state (RTDB omits empty arrays, so default ledger to [])
+        if (data.config) {
+          session.config = Object.assign({}, session.config, data.config);
+        }
+        if (Array.isArray(data.seats) && data.seats.length === 4) {
+          session.seats = data.seats;
+        }
+        session.ledger = Array.isArray(data.ledger) ? data.ledger : [];
+        if (Array.isArray(data.players) && data.players.length > 0) {
+          savedPlayers = data.players;
+          savePlayerPool(true);
+        }
+
+        saveSession(true);
+        syncConfigInputs();
+
+        // Handle room closed by scorer
+        if (data.closed) {
+          const closedRoomId = roomId;
+          disconnectLocalCloudState();
+          renderAll();
+          if (!isSelfClosing) {
+            switchTab('stats');
+            showNotice(`🏁 ${closedRoomId} 桌計分員已散場收桌\n最終戰績已保留於本機，仍可截圖留存！`);
+          }
+          return;
+        }
+
+        cloudState.syncStatus = 'synced';
+        renderAll();
+      }, err => {
+        console.error('Room subscription error:', err);
+        cloudState.syncStatus = 'error';
+        renderCloudUI();
+      });
+    }
+
+    function buildCloudPayload() {
+      return {
+        config: session.config,
+        seats: session.seats,
+        players: savedPlayers,
+        ledger: session.ledger
+      };
+    }
+
+    // Optimistic UI: Writes to localStorage immediately, syncs to Firebase asynchronously
+    function saveSession(skipCloudPush = false) {
+      localStorage.setItem(SESSION_KEY, JSON.stringify(session));
+      if (!skipCloudPush && isCloudScorer() && window.cloudBridge && window.cloudBridge.isReady) {
+        window.cloudBridge.pushRoomState(cloudState.roomId, cloudState.pinHash, buildCloudPayload(), false)
+          .then(() => {
+            cloudState.syncStatus = 'synced';
+            renderCloudUI();
+          })
+          .catch(err => {
+            console.error('Cloud push failed:', err);
+            cloudState.syncStatus = 'error';
+            renderCloudUI();
+          });
+      }
+    }
+
+    function savePlayerPool(skipCloudPush = false) {
+      localStorage.setItem(PLAYERS_KEY, JSON.stringify(savedPlayers));
+      if (!skipCloudPush && isCloudScorer() && window.cloudBridge && window.cloudBridge.isReady) {
+        window.cloudBridge.pushRoomState(cloudState.roomId, cloudState.pinHash, buildCloudPayload(), false).catch(() => {});
+      }
+    }
+
+    function saveCloudAuth() {
+      if (cloudState.roomId) {
+        localStorage.setItem(CLOUD_AUTH_KEY, JSON.stringify({
+          roomId: cloudState.roomId,
+          pinHash: cloudState.pinHash
+        }));
+      } else {
+        localStorage.removeItem(CLOUD_AUTH_KEY);
+      }
+    }
+
+    function generateRoomCode() {
+      return String(Math.floor(1000 + Math.random() * 9000));
+    }
+
+    function openPinModal(mode) {
+      if (!window.cloudBridge || !window.cloudBridge.isConfigured) {
+        showNotice('尚未在 index.html 填入 Firebase 連線設定，目前為單機計分版。');
+        return;
+      }
+      if (!window.cloudBridge.isReady) {
+        showNotice('雲端服務連線中，請稍候再試或檢查網路狀態。');
+        return;
+      }
+      pinModalMode = mode;
+      const inp = document.getElementById('pinInputField');
+      inp.value = '';
+      if (mode === 'create_fresh' || mode === 'create_convert') {
+        document.getElementById('pinModalTitle').textContent = '設定 4 碼計分密碼';
+        document.getElementById('pinModalDesc').textContent = '換手機或交棒記分時，輸入密碼即可接管計分面板';
+      } else {
+        document.getElementById('pinModalTitle').textContent = `輸入 ${cloudState.roomId} 桌計分密碼`;
+        document.getElementById('pinModalDesc').textContent = '驗證通過後即可取得計分與修改權限';
+      }
+      document.getElementById('pinModal').classList.add('open');
+      setTimeout(() => inp.focus(), 100);
+    }
+
+    async function submitPinModal() {
+      const rawPin = (document.getElementById('pinInputField').value || '').trim();
+      if (!/^\d{4}$/.test(rawPin)) {
+        showNotice('請輸入 4 位數字密碼！！');
+        return;
+      }
+
+      const btn = document.getElementById('pinConfirmBtn');
+      const origText = btn.textContent;
+      btn.textContent = '處理中...';
+      btn.disabled = true;
+
+      try {
+        if (pinModalMode === 'create_fresh' || pinModalMode === 'create_convert') {
+          if (pinModalMode === 'create_fresh') {
+            session.ledger = [];
+            resetBig2Inputs();
+            resetT13Inputs();
+            saveSession(true);
+          }
+
+          let newRoomId = generateRoomCode();
+          let pinHash = null;
+          for (let attempt = 0; attempt < 8; attempt++) {
+            try {
+              pinHash = await window.cloudBridge.createRoom(newRoomId, rawPin, buildCloudPayload());
+              break;
+            } catch (e) {
+              if (e.message === 'ROOM_EXISTS') {
+                newRoomId = generateRoomCode();
+              } else {
+                throw e;
+              }
+            }
+          }
+          if (!pinHash) throw new Error('建立房間失敗，請稍後再試');
+
+          cloudState.roomId = newRoomId;
+          cloudState.pinHash = pinHash;
+          cloudState.syncStatus = 'synced';
+          saveCloudAuth();
+          window.history.replaceState(null, '', `${window.location.pathname}?room=${newRoomId}`);
+          connectToCloudRoom(newRoomId);
+          closeModal('pinModal');
+          renderAll();
+          showNotice(`已開桌：${newRoomId} 桌\n報出 4 碼桌號或點上方桌號分享觀戰連結！`);
+        } else {
+          const pinHash = await window.cloudBridge.verifyPin(cloudState.roomId, rawPin);
+          cloudState.pinHash = pinHash;
+          saveCloudAuth();
+          closeModal('pinModal');
+          renderAll();
+          showNotice('密碼正確，已成功接管計分面板！');
+        }
+      } catch (err) {
+        showNotice(err.message || '操作失敗');
+      } finally {
+        btn.textContent = origText;
+        btn.disabled = false;
+      }
+    }
+
+    function promptJoinRoomFromModal() {
+      if (!window.cloudBridge || !window.cloudBridge.isConfigured) {
+        showNotice('尚未在 index.html 填入 Firebase 連線設定。');
+        return;
+      }
+      const code = (document.getElementById('joinRoomCodeInput').value || '').trim().toUpperCase();
+      if (!/^[A-Z0-9]{4,6}$/.test(code)) {
+        showNotice('請輸入 4 碼桌號！！');
+        return;
+      }
+      closeModal('cloudRoomModal');
+      joinRoomAsViewer(code);
+    }
+
+    function leaveCloudRoom() {
+      const currentId = cloudState.roomId;
+      showConfirm(`確定要離開 ${currentId} 桌嗎？\n雲端牌桌會繼續保留，本機將切回單機計分。`, () => {
+        disconnectLocalCloudState();
+        closeModal('cloudRoomModal');
+        renderAll();
+      });
+    }
+
+    function closeCloudRoom() {
+      if (!isCloudScorer()) return;
+      const currentId = cloudState.roomId;
+      showConfirm(`確定要散場收桌（${currentId} 桌）嗎？\n所有觀戰牌友將即時收到散場通知，並各自保留最終戰績。`, async () => {
+        isSelfClosing = true;
+        try {
+          await window.cloudBridge.pushRoomState(cloudState.roomId, cloudState.pinHash, buildCloudPayload(), true);
+        } catch (err) {
+          console.error('Close room failed:', err);
+        }
+        disconnectLocalCloudState();
+        closeModal('cloudRoomModal');
+        renderAll();
+        showNotice(`🏁 ${currentId} 桌已散場收桌\n最終戰績已保留於本機！`);
+        setTimeout(() => { isSelfClosing = false; }, 500);
+      });
+    }
+
+    function copyRoomShareUrl() {
+      if (!cloudState.roomId) return;
+      const baseUrl = window.location.href.split('?')[0].split('#')[0];
+      const shareUrl = `${baseUrl}?room=${cloudState.roomId}`;
+      copyToClipboard(shareUrl, '🔗 已複製觀戰連結');
+    }
+
+    function openCloudRoomModal() {
+      const titleEl = document.getElementById('cloudModalTitle');
+      const body = document.getElementById('cloudModalBody');
+
+      if (!window.cloudBridge || !window.cloudBridge.isConfigured) {
+        titleEl.textContent = '📱 單機計分';
+        body.innerHTML = `
+          <div class="muted" style="line-height:1.6;">
+            目前為<strong>單機計分模式</strong>（支援本機存檔與戰報截圖）。<br/>
+            若需啟用多人線上同步，請在 <code>index.html</code> 填入 Firebase 專案設定後重新上傳至 GitHub。
+          </div>
+        `;
+      } else if (!cloudState.roomId) {
+        titleEl.textContent = '📱 單機計分';
+        body.innerHTML = `
+          <div style="display:flex; flex-direction:column; gap:12px;">
+            <button class="btn btn-primary btn-block" onclick="closeModal('cloudRoomModal'); openPinModal('create_convert');">☁️ 雲端分享戰績</button>
+            <div style="border-top:1px solid var(--border); padding-top:12px;">
+              <label class="muted" style="display:block; margin-bottom:6px;">👀 觀戰桌號</label>
+              <div style="display:flex; gap:8px;">
+                <input type="tel" inputmode="numeric" maxlength="4" id="joinRoomCodeInput" placeholder="輸入 4 碼桌號" />
+                <button class="btn" style="flex-shrink:0;" onclick="promptJoinRoomFromModal()">加入</button>
+              </div>
+            </div>
+          </div>
+        `;
+      } else {
+        const isScorer = isCloudScorer();
+        const baseUrl = window.location.href.split('?')[0].split('#')[0];
+        const shareUrl = `${baseUrl}?room=${cloudState.roomId}`;
+        titleEl.textContent = `☁️ ${cloudState.roomId}桌`;
+        body.innerHTML = `
+          <div style="display:flex; flex-direction:column; gap:10px;">
+            <div class="stat-box row-between">
+              <div>
+                <div class="stat-label">目前桌號</div>
+                <div class="stat-value" style="font-size:22px;">${cloudState.roomId} 桌</div>
+              </div>
+              <span class="pill-btn ${isScorer ? 'win-active' : 'warn-active'}">${isScorer ? '計分員' : '唯讀'}</span>
+            </div>
+            <div class="muted" style="word-break:break-all; background:var(--bg); padding:8px 10px; border-radius:8px; border:1px solid var(--border);">${shareUrl}</div>
+            <button class="btn btn-primary btn-block" onclick="copyRoomShareUrl(); closeModal('cloudRoomModal');">🔗 分享觀戰連結</button>
+            ${!isScorer ? `<button class="btn btn-warn btn-block" onclick="closeModal('cloudRoomModal'); openPinModal('unlock');">🔑 接管計分面板</button>` : ''}
+            <button class="btn btn-block" onclick="leaveCloudRoom()">🚪 離開牌桌</button>
+            ${isScorer ? `<button class="btn btn-danger btn-block" onclick="closeCloudRoom()">💣 散場收桌</button>` : ''}
+          </div>
+        `;
+      }
+      document.getElementById('cloudRoomModal').classList.add('open');
+    }
+
+    function renderCloudUI() {
+      const headerBtn = document.getElementById('cloudHeaderBtn');
+      const viewerScoreCard = document.getElementById('viewerScoreLockCard');
+      const statsShareRoomBtn = document.getElementById('statsShareRoomBtn');
+
+      if (!cloudState.roomId) {
+        headerBtn.textContent = '單機計分';
+        headerBtn.className = 'pill-btn';
+        viewerScoreCard.style.display = 'none';
+        statsShareRoomBtn.style.display = 'none';
+      } else {
+        const isScorer = isCloudScorer();
+        headerBtn.textContent = isScorer
+          ? `${cloudState.roomId}桌(計分員)`
+          : `${cloudState.roomId}桌(唯讀)`;
+        headerBtn.className = `pill-btn ${isScorer ? 'win-active' : 'warn-active'}`;
+        viewerScoreCard.style.display = isScorer ? 'none' : 'block';
+        statsShareRoomBtn.style.display = 'flex';
+      }
+
+      const viewerLocked = isCloudViewerOnly();
+      document.getElementById('b2ActionRow').style.display = viewerLocked ? 'none' : 'flex';
+      document.getElementById('t13ActionRow').style.display = viewerLocked ? 'none' : 'flex';
     }
 
     function ensureValidSeats() {
@@ -1852,26 +2576,6 @@
       }
     }
 
-    function saveSession() {
-      if (isReadOnlySnapshot) return;
-      localStorage.setItem(SESSION_KEY, JSON.stringify(session));
-    }
-
-    function savePlayerPool() {
-      if (isReadOnlySnapshot) return;
-      localStorage.setItem(PLAYERS_KEY, JSON.stringify(savedPlayers));
-    }
-
-    function importSnapshotToLocal() {
-      isReadOnlySnapshot = false;
-      window.history.replaceState(null, '', window.location.pathname + window.location.search);
-      document.getElementById('readonlyBanner').style.display = 'none';
-      savePlayerPool();
-      saveSession();
-      renderAll();
-      showNotice('已成功匯入為本機可編輯牌局！');
-    }
-
     // ==================== WAKE LOCK ====================
     async function requestScreenWakeLock() {
       if (!('wakeLock' in navigator)) return false;
@@ -1890,8 +2594,8 @@
 
     function updateWakeLockUI(isOn) {
       const btn = document.getElementById('wakeLockBtn');
-      btn.textContent = isOn ? '☀️ 螢幕恆亮: 開' : '☀️ 螢幕恆亮: 關';
       btn.classList.toggle('active', isOn);
+      btn.title = isOn ? '螢幕恆亮：開' : '螢幕恆亮：關';
     }
 
     async function toggleWakeLock() {
@@ -1911,7 +2615,7 @@
           wakeLockDesired = false;
           updateWakeLockUI(false);
           if (window.location.protocol === 'file:') {
-            showNotice('直接開啟手機本機下載的 .html 檔案無法啟用螢幕恆亮，部署至 GitHub Pages 網址開啟即可正常使用！');
+            showNotice('直接開啟本機 .html 檔案無法啟用螢幕恆亮，部署至 GitHub Pages 網址開啟即可使用！');
           } else {
             showNotice('無法啟用螢幕恆亮（請確認手機未開啟低耗電省電模式）。');
           }
@@ -1995,8 +2699,16 @@
       renderAll();
     }
 
+    function checkScorerWritable() {
+      if (isCloudViewerOnly()) {
+        showNotice('目前為唯讀觀戰模式，請先輸入 4 碼密碼接管計分面板！！');
+        return false;
+      }
+      return true;
+    }
+
     function toggleGameEnabled(game) {
-      if (isReadOnlySnapshot) return;
+      if (!checkScorerWritable()) return;
       if (game === 'big2') {
         session.config.enableBig2 = !session.config.enableBig2;
         if (session.config.enableBig2 && !session.config.enable13) {
@@ -2014,14 +2726,14 @@
     }
 
     function toggleDirection() {
-      if (isReadOnlySnapshot) return;
+      if (!checkScorerWritable()) return;
       session.config.direction = session.config.direction === 'cw' ? 'ccw' : 'cw';
       saveSession();
       renderAll();
     }
 
     function selectConfigOption(key, val) {
-      if (isReadOnlySnapshot) return;
+      if (!checkScorerWritable()) return;
       session.config[key] = val;
       saveSession();
       renderAll();
@@ -2043,7 +2755,10 @@
     }
 
     function updateConfig() {
-      if (isReadOnlySnapshot) return;
+      if (!checkScorerWritable()) {
+        syncConfigInputs();
+        return;
+      }
       session.config.title = document.getElementById('cfgTitle').value.trim() || '撲克戰績';
       session.config.targetRounds = Math.max(0, Math.floor(Number(document.getElementById('cfgTargetRounds').value) || 0));
       session.config.rate = Math.max(0, Number(document.getElementById('cfgRate').value) || 0);
@@ -2085,7 +2800,7 @@
 
     // ==================== BIG TWO SINGLE-SCREEN TABLE ====================
     function setBig2Engine(engine) {
-      if (isReadOnlySnapshot) return;
+      if (!checkScorerWritable()) return;
       session.config.b2Engine = engine;
       ui.b2PopoverSeat = null;
       saveSession();
@@ -2102,6 +2817,7 @@
 
     function handleBig2SeatTap(event, seatIdx) {
       event.stopPropagation();
+      if (!checkScorerWritable()) return;
       const now = Date.now();
       if (lastTapSeat === seatIdx && (now - lastTapTime) < 280) {
         clearTimeout(tapTimer);
@@ -2177,6 +2893,7 @@
     }
 
     function adjustB2Free(seatIdx, delta) {
+      if (!checkScorerWritable()) return;
       ui.b2FreeScores[seatIdx] = (ui.b2FreeScores[seatIdx] || 0) + delta;
       renderBig2();
     }
@@ -2322,7 +3039,6 @@
       });
       result.scores[winnerSeat] = winnerGain;
 
-      // Ledger details WITHOUT repeated score numbers
       result.detailsList.push(`🏆 贏家：${getPlayerName(session.seats[winnerSeat])}`);
       enteredLosers.forEach(s => {
         const pName = getPlayerName(session.seats[s]);
@@ -2458,11 +3174,7 @@
     }
 
     function recordBig2Round() {
-      if (isReadOnlySnapshot) {
-        showNotice('唯讀快照模式無法新增紀錄，請先點擊上方「匯入為可編輯牌局」。');
-        return;
-      }
-
+      if (!checkScorerWritable()) return;
       const b2Engine = session.config.b2Engine || 'tier';
 
       if (b2Engine !== 'free') {
@@ -2524,15 +3236,16 @@
       checkTargetRoundsReached();
     }
 
-    // ==================== THIRTEEN CARDS (UNSET -> WIN -> LOSE -> TIE -> WIN) ====================
+    // ==================== THIRTEEN CARDS ====================
     function setT13Engine(engine) {
-      if (isReadOnlySnapshot) return;
+      if (!checkScorerWritable()) return;
       session.config.t13Engine = engine;
       saveSession();
       renderAll();
     }
 
     function openT13PlayerModal(seatIdx) {
+      if (!checkScorerWritable()) return;
       t13FocusSeat = seatIdx;
       const focusName = getPlayerName(session.seats[seatIdx]);
       document.getElementById('t13ModalTitle').textContent = `🃏 ${focusName} 的本局牌況`;
@@ -2738,6 +3451,7 @@
     }
 
     function adjustT13Free(seatIdx, delta) {
+      if (!checkScorerWritable()) return;
       ui.t13FreeScores[seatIdx] = (ui.t13FreeScores[seatIdx] || 0) + delta;
       renderT13();
     }
@@ -3049,11 +3763,7 @@
     }
 
     function recordT13Round() {
-      if (isReadOnlySnapshot) {
-        showNotice('唯讀快照模式無法新增紀錄，請先點擊上方「匯入為可編輯牌局」。');
-        return;
-      }
-
+      if (!checkScorerWritable()) return;
       const t13Engine = session.config.t13Engine || 'matrix';
       const preview = calculateT13Preview();
       if (!preview.valid) {
@@ -3355,6 +4065,235 @@
       `).join('');
     }
 
+    // ==================== REPORT SCREENSHOT GENERATOR ====================
+    function generateReportScreenshot() {
+      const list = computeFullAnalytics();
+      const transfers = computeSettlements(list);
+      const { title, rate, currency } = session.config;
+      const totalRounds = session.ledger.length;
+
+      const scale = 2;
+      const W = 420;
+      const pad = 16;
+      const cardX = pad;
+      const cardW = W - pad * 2;
+
+      const lbRows = Math.max(1, list.length);
+      const settleRows = (rate === 0 || transfers.length === 0) ? 1 : transfers.length;
+
+      const headerH = 74;
+      const lbCardH = 44 + lbRows * 62;
+      const settleCardH = 44 + settleRows * 46;
+      const H = pad + headerH + 12 + lbCardH + 12 + settleCardH + pad;
+
+      const canvas = document.createElement('canvas');
+      canvas.width = W * scale;
+      canvas.height = H * scale;
+      const ctx = canvas.getContext('2d');
+      ctx.scale(scale, scale);
+
+      function roundRect(x, y, w, h, r) {
+        ctx.beginPath();
+        ctx.moveTo(x + r, y);
+        ctx.lineTo(x + w - r, y);
+        ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+        ctx.lineTo(x + w, y + h - r);
+        ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+        ctx.lineTo(x + r, y + h);
+        ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+        ctx.lineTo(x, y + r);
+        ctx.quadraticCurveTo(x, y, x + r, y);
+        ctx.closePath();
+      }
+
+      ctx.fillStyle = '#0b1120';
+      ctx.fillRect(0, 0, W, H);
+
+      let curY = pad;
+
+      roundRect(cardX, curY, cardW, headerH, 14);
+      ctx.fillStyle = '#151f32';
+      ctx.fill();
+      ctx.lineWidth = 1;
+      ctx.strokeStyle = '#334155';
+      ctx.stroke();
+
+      ctx.fillStyle = '#f1f5f9';
+      ctx.font = '800 18px -apple-system, BlinkMacSystemFont, "Noto Sans TC", sans-serif';
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(`🃏 ${title}`, cardX + 14, curY + 26);
+
+      ctx.fillStyle = '#94a3b8';
+      ctx.font = '600 12px -apple-system, BlinkMacSystemFont, "Noto Sans TC", sans-serif';
+      const metaSub = rate > 0
+        ? `共 ${totalRounds} 局 ・ 1分 = ${rate} ${currency}`
+        : `共 ${totalRounds} 局 ・ 純積分娛樂局`;
+      ctx.fillText(metaSub, cardX + 14, curY + 52);
+
+      curY += headerH + 12;
+
+      roundRect(cardX, curY, cardW, lbCardH, 14);
+      ctx.fillStyle = '#151f32';
+      ctx.fill();
+      ctx.strokeStyle = '#334155';
+      ctx.stroke();
+
+      ctx.fillStyle = '#38bdf8';
+      ctx.font = '700 14px -apple-system, BlinkMacSystemFont, "Noto Sans TC", sans-serif';
+      ctx.textAlign = 'left';
+      ctx.fillText('🏆 總積分排行榜', cardX + 14, curY + 22);
+
+      ctx.fillStyle = '#94a3b8';
+      ctx.font = '600 12px -apple-system, BlinkMacSystemFont, "Noto Sans TC", sans-serif';
+      ctx.textAlign = 'right';
+      ctx.fillText(`1分 = ${rate} ${currency}`, cardX + cardW - 14, curY + 22);
+
+      let rowY = curY + 40;
+      if (list.length === 0) {
+        ctx.fillStyle = '#94a3b8';
+        ctx.font = '600 13px -apple-system, BlinkMacSystemFont, "Noto Sans TC", sans-serif';
+        ctx.textAlign = 'left';
+        ctx.fillText('尚無對戰紀錄', cardX + 14, rowY + 22);
+      } else {
+        list.forEach(p => {
+          const itemX = cardX + 12;
+          const itemW = cardW - 24;
+          const itemH = 54;
+
+          roundRect(itemX, rowY, itemW, itemH, 11);
+          ctx.fillStyle = '#1e293b';
+          ctx.fill();
+          ctx.strokeStyle = '#334155';
+          ctx.stroke();
+
+          const prefixIcon = p.totalScore > 0 ? '🎖️' : p.totalScore < 0 ? '🪾' : '';
+          if (prefixIcon) {
+            ctx.font = '16px -apple-system, BlinkMacSystemFont, "Noto Sans TC", sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillStyle = '#f1f5f9';
+            ctx.fillText(prefixIcon, itemX + 22, rowY + 20);
+          }
+
+          ctx.fillStyle = '#f1f5f9';
+          ctx.font = '800 15px -apple-system, BlinkMacSystemFont, "Noto Sans TC", sans-serif';
+          ctx.textAlign = 'left';
+          ctx.fillText(p.name, itemX + 40, rowY + 20);
+
+          ctx.fillStyle = '#94a3b8';
+          ctx.font = '600 11px -apple-system, BlinkMacSystemFont, "Noto Sans TC", sans-serif';
+          ctx.fillText(`出賽 ${p.rounds} 局 ・ 勝場 ${p.wins} 局`, itemX + 40, rowY + 39);
+
+          const money = Math.round(p.totalScore * rate);
+          const scText = p.totalScore > 0 ? `+${p.totalScore} 分` : `${p.totalScore} 分`;
+          const moneyText = money > 0 ? `+${money} ${currency}` : `${money} ${currency}`;
+          ctx.fillStyle = p.totalScore > 0 ? '#10b981' : p.totalScore < 0 ? '#f43f5e' : '#94a3b8';
+          ctx.font = '800 17px -apple-system, BlinkMacSystemFont, "Noto Sans TC", sans-serif';
+          ctx.textAlign = 'right';
+          ctx.fillText(scText, itemX + itemW - 12, rowY + 20);
+
+          ctx.fillStyle = '#94a3b8';
+          ctx.font = '600 11px -apple-system, BlinkMacSystemFont, "Noto Sans TC", sans-serif';
+          ctx.fillText(moneyText, itemX + itemW - 12, rowY + 39);
+
+          rowY += 62;
+        });
+      }
+
+      curY += lbCardH + 12;
+
+      roundRect(cardX, curY, cardW, settleCardH, 14);
+      ctx.fillStyle = '#151f32';
+      ctx.fill();
+      ctx.strokeStyle = '#334155';
+      ctx.stroke();
+
+      ctx.fillStyle = '#38bdf8';
+      ctx.font = '700 14px -apple-system, BlinkMacSystemFont, "Noto Sans TC", sans-serif';
+      ctx.textAlign = 'left';
+      ctx.fillText('💰 總結算參考', cardX + 14, curY + 22);
+
+      ctx.fillStyle = '#94a3b8';
+      ctx.font = '600 12px -apple-system, BlinkMacSystemFont, "Noto Sans TC", sans-serif';
+      ctx.textAlign = 'right';
+      ctx.fillText(currency, cardX + cardW - 14, curY + 22);
+
+      let sRowY = curY + 40;
+      if (rate === 0 || transfers.length === 0) {
+        const msg = rate === 0 ? '目前設定 1 分 = 0 元，純積分娛樂局' : '目前各方收支平衡，無需轉帳';
+        ctx.fillStyle = '#94a3b8';
+        ctx.font = '600 12px -apple-system, BlinkMacSystemFont, "Noto Sans TC", sans-serif';
+        ctx.textAlign = 'left';
+        ctx.fillText(msg, cardX + 14, sRowY + 18);
+      } else {
+        transfers.forEach(t => {
+          const itemX = cardX + 12;
+          const itemW = cardW - 24;
+          const itemH = 38;
+
+          roundRect(itemX, sRowY, itemW, itemH, 10);
+          ctx.fillStyle = '#1e293b';
+          ctx.fill();
+          ctx.strokeStyle = '#334155';
+          ctx.stroke();
+
+          ctx.fillStyle = '#f1f5f9';
+          ctx.font = '700 14px -apple-system, BlinkMacSystemFont, "Noto Sans TC", sans-serif';
+          ctx.textAlign = 'left';
+          ctx.fillText(`${t.from} ➔ ${t.to}`, itemX + 12, sRowY + 19);
+
+          ctx.fillStyle = '#10b981';
+          ctx.font = '800 15px -apple-system, BlinkMacSystemFont, "Noto Sans TC", sans-serif';
+          ctx.textAlign = 'right';
+          ctx.fillText(`${t.amount}`, itemX + itemW - 12, sRowY + 19);
+
+          sRowY += 46;
+        });
+      }
+
+      latestScreenshotDataUrl = canvas.toDataURL('image/png');
+      canvas.toBlob(blob => {
+        latestScreenshotBlob = blob;
+      }, 'image/png');
+
+      document.getElementById('screenshotPreviewImg').src = latestScreenshotDataUrl;
+      document.getElementById('shareImgBtn').style.display = navigator.share ? 'inline-flex' : 'none';
+      document.getElementById('screenshotModal').classList.add('open');
+      document.getElementById('shareFeedback').textContent = '📸 已產生戰報截圖';
+    }
+
+    async function shareGeneratedScreenshot() {
+      if (!latestScreenshotBlob || !navigator.share) {
+        downloadGeneratedScreenshot();
+        return;
+      }
+      const file = new File([latestScreenshotBlob], `${session.config.title}_戰報.png`, { type: 'image/png' });
+      try {
+        if (navigator.canShare && navigator.canShare({ files: [file] })) {
+          await navigator.share({
+            files: [file],
+            title: session.config.title
+          });
+        } else {
+          downloadGeneratedScreenshot();
+        }
+      } catch (err) {
+        if (err && err.name !== 'AbortError') {
+          downloadGeneratedScreenshot();
+        }
+      }
+    }
+
+    function downloadGeneratedScreenshot() {
+      if (!latestScreenshotDataUrl) return;
+      const a = document.createElement('a');
+      a.href = latestScreenshotDataUrl;
+      a.download = `${session.config.title}_戰報.png`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+    }
+
     // ==================== LEDGER & STEPPER EDITING ====================
     function renderLedger() {
       const count = session.ledger.length;
@@ -3366,6 +4305,7 @@
         return;
       }
 
+      const viewerLocked = isCloudViewerOnly();
       let html = '';
       for (let i = count - 1; i >= 0; i--) {
         const r = session.ledger[i];
@@ -3385,7 +4325,7 @@
           <div class="card" style="padding:12px;">
             <div class="row-between" style="margin-bottom:6px;">
               <span style="font-weight:800; color:var(--primary);">#${i + 1} ${gameLabel} <span class="muted">(${timeStr})</span></span>
-              ${!isReadOnlySnapshot ? `<button class="pill-btn" onclick="openEditRound('${r.id}')">✏️ 修改</button>` : ''}
+              ${!viewerLocked ? `<button class="pill-btn" onclick="openEditRound('${r.id}')">✏️ 修改</button>` : ''}
             </div>
             <div style="font-size:14px; line-height:1.6;">${chips}</div>
             ${detailsHtml}
@@ -3396,7 +4336,7 @@
     }
 
     function openEditRound(roundId) {
-      if (isReadOnlySnapshot) return;
+      if (!checkScorerWritable()) return;
       const idx = session.ledger.findIndex(r => r.id === roundId);
       if (idx === -1) return;
       editingRoundId = roundId;
@@ -3450,6 +4390,7 @@
     }
 
     function saveEditingRound() {
+      if (!checkScorerWritable()) return;
       let sum = 0;
       Object.values(editDraftScores).forEach(v => { sum += Number(v) || 0; });
       if (sum !== 0) {
@@ -3475,6 +4416,7 @@
     }
 
     function deleteEditingRound() {
+      if (!checkScorerWritable()) return;
       showConfirm('確定要永久刪除此局紀錄嗎？', () => {
         session.ledger = session.ledger.filter(x => x.id !== editingRoundId);
         saveSession();
@@ -3528,13 +4470,14 @@
       `;
       document.getElementById('setupTableGrid').innerHTML = tableHtml;
 
+      const viewerLocked = isCloudViewerOnly();
       let poolHtml = '';
       savedPlayers.forEach(p => {
         const inSeat = session.seats.includes(p.id);
         poolHtml += `
           <div class="player-chip">
             <span>${inSeat ? '🪑 ' : ''}${escapeHtml(p.name)}</span>
-            ${!isReadOnlySnapshot
+            ${!viewerLocked
               ? `<button onclick="removePlayer('${p.id}')" title="從名單刪除" style="background:none; border:none; color:var(--lose); font-weight:900; font-size:15px; cursor:pointer; padding:0 2px;">✕</button>`
               : ''}
           </div>
@@ -3542,7 +4485,6 @@
       });
       document.getElementById('playerPoolList').innerHTML = poolHtml;
 
-      // Big Two Settings Section
       const enB2 = !!session.config.enableBig2;
       const b2Eng = session.config.b2Engine || 'tier';
       const twoRule = session.config.b2TierTwoRule || 'pre_mult';
@@ -3562,7 +4504,6 @@
       document.getElementById('cfgB2CountParams').style.display = b2Eng === 'count' ? 'block' : 'none';
       document.getElementById('cfgB2FreeNote').style.display = b2Eng === 'free' ? 'block' : 'none';
 
-      // Thirteen Cards Settings Section
       const en13 = !!session.config.enable13;
       const t13Eng = session.config.t13Engine || 'matrix';
       const chk13 = document.getElementById('chkEnable13');
@@ -3581,7 +4522,7 @@
     }
 
     function openSeatPicker(seatIdx) {
-      if (isReadOnlySnapshot) return;
+      if (!checkScorerWritable()) return;
       document.getElementById('seatModalTitle').textContent = `指派「${SEAT_LABELS[seatIdx]}」玩家`;
       let html = '';
       savedPlayers.forEach(p => {
@@ -3618,7 +4559,7 @@
     }
 
     function addPlayer() {
-      if (isReadOnlySnapshot) return;
+      if (!checkScorerWritable()) return;
       const inp = document.getElementById('newPlayerName');
       const name = inp.value.trim();
       if (!name) return;
@@ -3632,7 +4573,7 @@
     }
 
     function removePlayer(pid) {
-      if (isReadOnlySnapshot) return;
+      if (!checkScorerWritable()) return;
       if (savedPlayers.length <= 4) {
         showNotice('牌桌至少需要 4 位玩家，請先新增其他牌咖後再刪除此位！');
         return;
@@ -3649,6 +4590,7 @@
     }
 
     function resetSessionData() {
+      if (!checkScorerWritable()) return;
       showConfirm('確定要清空目前所有戰績與局數，開啟全新牌局嗎？（牌咖名單將會保留）', () => {
         session.ledger = [];
         resetBig2Inputs();
@@ -3659,56 +4601,13 @@
       });
     }
 
-    // ==================== SHARING & SNAPSHOT ====================
-    function copyTextReport() {
-      const list = computeFullAnalytics();
-      const transfers = computeSettlements(list);
-      const { title, rate, currency } = session.config;
-
-      let lines = [
-        `🃏 【${title}】戰報（共 ${session.ledger.length} 局）`,
-        `--------------------`
-      ];
-
-      list.forEach(p => {
-        const prefix = p.totalScore > 0 ? '🎖️ ' : p.totalScore < 0 ? '🪾 ' : '';
-        const sc = p.totalScore > 0 ? `+${p.totalScore}` : `${p.totalScore}`;
-        const money = Math.round(p.totalScore * rate);
-        const mStr = rate > 0 ? ` (${money > 0 ? '+' + money : money} ${currency})` : '';
-        lines.push(`${prefix}${p.name}：${sc} 分${mStr}`);
-      });
-
-      if (transfers.length > 0) {
-        lines.push(`--------------------`);
-        lines.push(`💰 總結算參考（${currency}）：`);
-        transfers.forEach(t => {
-          lines.push(`• ${t.from} ➔ ${t.to}：${t.amount}`);
-        });
-      }
-
-      copyToClipboard(lines.join('\n'), '✅ 已複製文字戰報！');
-    }
-
-    function copySnapshotLink() {
-      const compactState = {
-        config: session.config,
-        players: savedPlayers,
-        seats: session.seats,
-        ledger: session.ledger.slice(-30)
-      };
-      const jsonStr = JSON.stringify(compactState);
-      const encoded = btoa(unescape(encodeURIComponent(jsonStr)));
-      const baseUrl = window.location.href.split('#')[0];
-      const snapUrl = `${baseUrl}#snap=${encoded}`;
-
-      copyToClipboard(snapUrl, '🔗 已複製唯讀網址！部署至 GitHub Pages 後牌友點擊即可觀看即時排行。');
-    }
-
+    // ==================== HELPERS ====================
     function copyToClipboard(text, msg) {
       const fb = document.getElementById('shareFeedback');
       if (navigator.clipboard && navigator.clipboard.writeText) {
         navigator.clipboard.writeText(text).then(() => {
-          fb.textContent = msg;
+          if (fb) fb.textContent = msg;
+          showNotice(msg);
         }).catch(() => {
           fallbackCopy(text, msg);
         });
@@ -3724,10 +4623,11 @@
       ta.select();
       document.execCommand('copy');
       document.body.removeChild(ta);
-      document.getElementById('shareFeedback').textContent = msg;
+      const fb = document.getElementById('shareFeedback');
+      if (fb) fb.textContent = msg;
+      showNotice(msg);
     }
 
-    // ==================== HELPERS ====================
     function closeModal(id) {
       document.getElementById(id).classList.remove('open');
     }
@@ -3752,6 +4652,7 @@
     }
 
     function renderAll() {
+      renderCloudUI();
       syncActiveGameAvailability();
       renderBig2();
       renderT13();
