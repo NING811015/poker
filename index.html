@@ -148,7 +148,7 @@
       user-select: none;
     }
 
-    /* Header (Left Title / Center Sync Pill / Right Sun Icon) */
+    /* Header (Left Title / Right Group: Status Pill + Sun Icon) */
     .app-header {
       position: sticky;
       top: 0;
@@ -174,6 +174,13 @@
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
     }
 
     .pill-btn {
@@ -1107,6 +1114,15 @@
       display: flex;
     }
 
+    #pinModal {
+      z-index: 150;
+    }
+
+    #noticeModal,
+    #confirmModal {
+      z-index: 200;
+    }
+
     .modal-box {
       background: var(--surface);
       border: 1px solid var(--border);
@@ -1249,11 +1265,13 @@
 </head>
 <body>
 
-  <!-- Header: Left Title / Center Status Pill / Right Sun Icon -->
+  <!-- Header: Left Title / Right Group (Status Pill + Sun Icon) -->
   <header class="app-header">
     <div class="app-title" id="headerTitle">🃏 撲克戰績</div>
-    <button class="pill-btn" id="cloudHeaderBtn" onclick="openCloudRoomModal()">單機計分</button>
-    <button class="sun-btn" id="wakeLockBtn" onclick="toggleWakeLock()" title="螢幕恆亮" aria-label="螢幕恆亮">☀️</button>
+    <div class="header-actions">
+      <button class="pill-btn" id="cloudHeaderBtn" onclick="openCloudRoomModal()">單機計分</button>
+      <button class="sun-btn" id="wakeLockBtn" onclick="toggleWakeLock()" title="螢幕恆亮" aria-label="螢幕恆亮">☀️</button>
+    </div>
   </header>
 
   <main class="container">
@@ -1738,7 +1756,7 @@
     // 若未填寫（保留 "YOUR_API_KEY"），網頁會自動以「單機計分」正常運作！
     // =========================================================================
     const FIREBASE_CONFIG = {
-      apiKey: "AIzaSyBvCZ9UoAXjYEFFOJpK2v_nKbVZBxtslmU",
+       apiKey: "AIzaSyBvCZ9UoAXjYEFFOJpK2v_nKbVZBxtslmU",
        authDomain: "poker-record-dc321.firebaseapp.com",
        databaseURL: "https://poker-record-dc321-default-rtdb.asia-southeast1.firebasedatabase.app",
        projectId: "poker-record-dc321",
@@ -1848,7 +1866,6 @@
         try {
           await set(ref(db, `rooms/${roomId}`), dataToWrite);
         } catch (err) {
-          // Re-authorize uid automatically if browser refreshed IndexedDB token
           const reAuthOk = await this.authorizeUid(roomId, pinHash);
           if (!reAuthOk) throw err;
           await set(ref(db, `rooms/${roomId}`), dataToWrite);
@@ -2133,18 +2150,46 @@
     }
 
     // ==================== INITIALIZATION & CLOUD SYNC ====================
-    function init() {
+    function loadLocalStorageState() {
+      savedPlayers = [
+        { id: 'p1', name: '玩家A' },
+        { id: 'p2', name: '玩家B' },
+        { id: 'p3', name: '玩家C' },
+        { id: 'p4', name: '玩家D' }
+      ];
       const savedPoolRaw = localStorage.getItem(PLAYERS_KEY) || localStorage.getItem('poker_saved_players_v7');
       if (savedPoolRaw) {
         try {
           const parsedPool = JSON.parse(savedPoolRaw);
           if (Array.isArray(parsedPool) && parsedPool.length > 0) {
             savedPlayers = parsedPool;
-            localStorage.setItem(PLAYERS_KEY, JSON.stringify(savedPlayers));
           }
         } catch (e) {}
       }
 
+      session = {
+        config: {
+          title: '撲克戰績',
+          targetRounds: 0,
+          rate: 10,
+          currency: 'TWD',
+          direction: 'cw',
+          enableBig2: false,
+          enable13: false,
+          b2Engine: 'tier',
+          b2TierTwoRule: 'pre_mult',
+          b2TierAddVal: 3,
+          t13Engine: 'matrix',
+          t13HomeRun: 'double',
+          t13DragonVsSmall: 'full',
+          b2Base: 1,
+          b2T1: 8,
+          b2M1: 2,
+          b2M13: 4
+        },
+        seats: ['p1', 'p2', 'p3', 'p4'],
+        ledger: []
+      };
       const savedSessionRaw = localStorage.getItem(SESSION_KEY);
       if (savedSessionRaw) {
         try {
@@ -2158,6 +2203,10 @@
           }
         } catch (e) {}
       }
+    }
+
+    function init() {
+      loadLocalStorageState();
 
       const urlParams = new URLSearchParams(window.location.search);
       const urlRoom = (urlParams.get('room') || '').trim().toUpperCase();
@@ -2181,6 +2230,9 @@
         cloudState.roomId = savedAuth.roomId;
         cloudState.pinHash = savedAuth.pinHash || null;
         cloudState.syncStatus = 'connecting';
+        if (!cloudState.pinHash) {
+          ui.activeTab = 'stats';
+        }
       } else {
         shouldShowLobby = true;
       }
@@ -2252,8 +2304,14 @@
       if (!window.cloudBridge || !window.cloudBridge.isReady) return;
 
       window.cloudBridge.subscribeRoom(roomId, data => {
+        const viewerOnly = isCloudViewerOnly();
         if (!data) {
           disconnectLocalCloudState();
+          if (viewerOnly) {
+            loadLocalStorageState();
+            ensureValidSeats();
+            syncConfigInputs();
+          }
           renderAll();
           showNotice(`找不到 ${roomId} 桌，請確認桌號是否正確。`);
           return;
@@ -2269,10 +2327,14 @@
         session.ledger = Array.isArray(data.ledger) ? data.ledger : [];
         if (Array.isArray(data.players) && data.players.length > 0) {
           savedPlayers = data.players;
-          savePlayerPool(true);
+          if (!viewerOnly) {
+            savePlayerPool(true);
+          }
         }
 
-        saveSession(true);
+        if (!viewerOnly) {
+          saveSession(true);
+        }
         syncConfigInputs();
 
         // Handle room closed by scorer
@@ -2282,7 +2344,7 @@
           renderAll();
           if (!isSelfClosing) {
             switchTab('stats');
-            showNotice(`🏁 ${closedRoomId} 桌計分員已散場收桌\n最終戰績已保留於本機，仍可截圖留存！`);
+            showNotice(`🏁 ${closedRoomId} 桌計分員已散場收桌\n最終戰績已暫留於畫面，仍可截圖留存！`);
           }
           return;
         }
@@ -2417,8 +2479,10 @@
           const pinHash = await window.cloudBridge.verifyPin(cloudState.roomId, rawPin);
           cloudState.pinHash = pinHash;
           saveCloudAuth();
+          saveSession(true);
+          savePlayerPool(true);
           closeModal('pinModal');
-          renderAll();
+          switchTab('score');
           showNotice('密碼正確，已成功接管計分面板！');
         }
       } catch (err) {
@@ -2445,10 +2509,21 @@
 
     function leaveCloudRoom() {
       const currentId = cloudState.roomId;
-      showConfirm(`確定要離開 ${currentId} 桌嗎？\n雲端牌桌會繼續保留，本機將切回單機計分。`, () => {
+      const wasViewerOnly = isCloudViewerOnly();
+      const confirmMsg = wasViewerOnly
+        ? `確定要離開 ${currentId} 桌嗎？\n離開後將清空觀戰戰績並切回單機計分。`
+        : `確定要離開 ${currentId} 桌嗎？\n雲端牌桌會繼續保留，本機將切回單機計分。`;
+      showConfirm(confirmMsg, () => {
         disconnectLocalCloudState();
+        if (wasViewerOnly) {
+          loadLocalStorageState();
+          ensureValidSeats();
+          resetBig2Inputs();
+          resetT13Inputs();
+          syncConfigInputs();
+        }
         closeModal('cloudRoomModal');
-        renderAll();
+        switchTab('score');
       });
     }
 
@@ -2549,6 +2624,17 @@
       }
 
       const viewerLocked = isCloudViewerOnly();
+      const navScoreBtn = document.getElementById('nav-score');
+      if (navScoreBtn) {
+        navScoreBtn.style.display = viewerLocked ? 'none' : 'flex';
+      }
+      if (viewerLocked && ui.activeTab === 'score') {
+        ui.activeTab = 'stats';
+        document.querySelectorAll('.tab-panel').forEach(el => el.classList.remove('active'));
+        document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
+        document.getElementById('tab-stats').classList.add('active');
+        document.getElementById('nav-stats').classList.add('active');
+      }
       document.getElementById('b2ActionRow').style.display = viewerLocked ? 'none' : 'flex';
       document.getElementById('t13ActionRow').style.display = viewerLocked ? 'none' : 'flex';
     }
